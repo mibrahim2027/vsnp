@@ -1,0 +1,335 @@
+{
+  "generated": "by scripts/code-graph.mjs; do not edit",
+  "nodes": {
+    "src/App.tsx": {
+      "imports": [
+        "src/data.ts",
+        "src/domain/types.ts",
+        "src/lib/submit.ts",
+        "src/pages/About.tsx",
+        "src/pages/Emergency.tsx",
+        "src/pages/Home.tsx",
+        "src/pages/Listing.tsx",
+        "src/pages/Report.tsx",
+        "src/pages/Results.tsx"
+      ],
+      "packages": [
+        "react",
+        "react-router-dom"
+      ],
+      "importedBy": [
+        "src/main.tsx"
+      ]
+    },
+    "src/components/Filters.tsx": {
+      "imports": [
+        "src/domain/types.ts"
+      ],
+      "packages": [
+        "react"
+      ],
+      "importedBy": [
+        "src/pages/Results.tsx"
+      ]
+    },
+    "src/components/ListingCard.tsx": {
+      "imports": [
+        "src/domain/types.ts"
+      ],
+      "packages": [],
+      "importedBy": [
+        "src/pages/Results.tsx"
+      ]
+    },
+    "src/components/MapView.tsx": {
+      "imports": [
+        "src/domain/search.ts"
+      ],
+      "packages": [
+        "react",
+        "maplibre-gl"
+      ],
+      "importedBy": [
+        "src/pages/Results.tsx"
+      ]
+    },
+    "src/data.ts": {
+      "imports": [
+        "src/domain/types.ts"
+      ],
+      "packages": [],
+      "importedBy": [
+        "src/App.tsx",
+        "src/pages/Results.tsx"
+      ]
+    },
+    "src/domain/geo.ts": {
+      "imports": [
+        "src/domain/types.ts"
+      ],
+      "packages": [],
+      "importedBy": [
+        "src/domain/search.ts",
+        "scripts/import-sheet.ts"
+      ]
+    },
+    "src/domain/hours.ts": {
+      "imports": [
+        "src/domain/types.ts"
+      ],
+      "packages": [],
+      "importedBy": [
+        "src/domain/search.ts",
+        "src/pages/Listing.tsx",
+        "scripts/import-sheet.ts"
+      ]
+    },
+    "src/domain/search.ts": {
+      "imports": [
+        "src/domain/geo.ts",
+        "src/domain/hours.ts",
+        "src/domain/types.ts"
+      ],
+      "packages": [],
+      "importedBy": [
+        "src/components/MapView.tsx",
+        "src/pages/Results.tsx"
+      ]
+    },
+    "src/domain/types.spec.ts": {
+      "imports": [
+        "src/domain/types.ts"
+      ],
+      "packages": [
+        "vitest"
+      ],
+      "importedBy": []
+    },
+    "src/domain/types.ts": {
+      "imports": [],
+      "packages": [],
+      "importedBy": [
+        "src/App.tsx",
+        "src/components/Filters.tsx",
+        "src/components/ListingCard.tsx",
+        "src/data.ts",
+        "src/domain/geo.ts",
+        "src/domain/hours.ts",
+        "src/domain/search.ts",
+        "src/domain/types.spec.ts",
+        "src/pages/Home.tsx",
+        "src/pages/Listing.tsx",
+        "src/pages/Results.tsx",
+        "scripts/import-sheet.ts",
+        "scripts/publish.ts"
+      ]
+    },
+    "src/lib/submit.ts": {
+      "imports": [],
+      "packages": [],
+      "importedBy": [
+        "src/App.tsx"
+      ]
+    },
+    "src/main.tsx": {
+      "imports": [
+        "src/App.tsx"
+      ],
+      "packages": [
+        "react",
+        "react-dom"
+      ],
+      "importedBy": []
+    },
+    "src/pages/About.tsx": {
+      "imports": [],
+      "packages": [
+        "react-router-dom"
+      ],
+      "importedBy": [
+        "src/App.tsx"
+      ]
+    },
+    "src/pages/Emergency.tsx": {
+      "imports": [],
+      "packages": [
+        "react-router-dom"
+      ],
+      "importedBy": [
+        "src/App.tsx"
+      ]
+    },
+    "src/pages/Home.tsx": {
+      "imports": [
+        "src/domain/types.ts"
+      ],
+      "packages": [
+        "react",
+        "react-router-dom"
+      ],
+      "importedBy": [
+        "src/App.tsx"
+      ]
+    },
+    "src/pages/Listing.tsx": {
+      "imports": [
+        "src/domain/hours.ts",
+        "src/domain/types.ts"
+      ],
+      "packages": [
+        "react",
+        "react-router-dom"
+      ],
+      "importedBy": [
+        "src/App.tsx"
+      ]
+    },
+    "src/pages/Report.tsx": {
+      "imports": [],
+      "packages": [
+        "react",
+        "react-router-dom"
+      ],
+      "importedBy": [
+        "src/App.tsx"
+      ]
+    },
+    "src/pages/Results.tsx": {
+      "imports": [
+        "src/components/Filters.tsx",
+        "src/components/ListingCard.tsx",
+        "src/data.ts",
+        "src/domain/search.ts",
+        "src/domain/types.ts",
+        "src/components/MapView.tsx"
+      ],
+      "packages": [
+        "react",
+        "react-router-dom"
+      ],
+      "importedBy": [
+        "src/App.tsx"
+      ]
+    },
+    "scripts/code-graph.mjs": {
+      "imports": [
+        "scripts/lib/common.mjs"
+      ],
+      "packages": [
+        "node:fs",
+        "node:path",
+        "${spec}"
+      ],
+      "importedBy": []
+    },
+    "scripts/graph.mjs": {
+      "imports": [
+        "scripts/lib/common.mjs",
+        "scripts/lib/tasks.mjs"
+      ],
+      "packages": [
+        "node:fs",
+        "node:path"
+      ],
+      "importedBy": []
+    },
+    "scripts/import-sheet.ts": {
+      "imports": [
+        "src/domain/geo.ts",
+        "src/domain/hours.ts",
+        "src/domain/types.ts"
+      ],
+      "packages": [
+        "node:fs",
+        "node:url"
+      ],
+      "importedBy": [
+        "scripts/publish.ts"
+      ]
+    },
+    "scripts/lib/common.mjs": {
+      "imports": [],
+      "packages": [
+        "node:fs",
+        "node:path",
+        "node:url"
+      ],
+      "importedBy": [
+        "scripts/code-graph.mjs",
+        "scripts/graph.mjs",
+        "scripts/lib/tasks.mjs",
+        "scripts/task.mjs",
+        "scripts/trace.mjs",
+        "scripts/verify.mjs"
+      ]
+    },
+    "scripts/lib/tasks.mjs": {
+      "imports": [
+        "scripts/lib/common.mjs"
+      ],
+      "packages": [
+        "node:fs",
+        "node:path"
+      ],
+      "importedBy": [
+        "scripts/graph.mjs",
+        "scripts/task.mjs",
+        "scripts/trace.mjs"
+      ]
+    },
+    "scripts/publish.ts": {
+      "imports": [
+        "src/domain/types.ts",
+        "scripts/import-sheet.ts"
+      ],
+      "packages": [
+        "node:fs",
+        "node:url"
+      ],
+      "importedBy": []
+    },
+    "scripts/task.mjs": {
+      "imports": [
+        "scripts/lib/common.mjs",
+        "scripts/lib/tasks.mjs"
+      ],
+      "packages": [
+        "node:fs",
+        "node:path"
+      ],
+      "importedBy": []
+    },
+    "scripts/trace.mjs": {
+      "imports": [
+        "scripts/lib/common.mjs",
+        "scripts/lib/tasks.mjs"
+      ],
+      "packages": [
+        "node:fs",
+        "node:path",
+        "node:url"
+      ],
+      "importedBy": []
+    },
+    "scripts/use-fixtures.mjs": {
+      "imports": [],
+      "packages": [
+        "node:fs",
+        "node:path",
+        "node:url"
+      ],
+      "importedBy": []
+    },
+    "scripts/verify.mjs": {
+      "imports": [
+        "scripts/lib/common.mjs"
+      ],
+      "packages": [
+        "node:child_process",
+        "node:fs",
+        "node:path"
+      ],
+      "importedBy": []
+    }
+  }
+}

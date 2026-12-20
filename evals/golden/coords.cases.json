@@ -1,0 +1,19 @@
+{
+  "about": "Coordinate parsing and distance oracle. parseCoords returns null outside lat 23.5..37.5, lng 60.5..78 (Pakistan). distanceKm is haversine with R = 6371, compared to 1 decimal place unless noted.",
+  "parse": [
+    { "raw": "24.908600, 67.120736", "expect": { "lat": 24.9086, "lng": 67.120736 } },
+    { "raw": "24.908600437359986, 67.12073649429453", "expect": { "lat": 24.908600437359986, "lng": 67.12073649429453 } },
+    { "raw": " 31.4703 ,74.3914 ", "expect": { "lat": 31.4703, "lng": 74.3914 } },
+    { "raw": "33.6844 73.0479", "expect": { "lat": 33.6844, "lng": 73.0479 }, "why": "space-separated is accepted" },
+    { "raw": "67.12, 24.90", "expect": null, "why": "swapped lat/lng falls outside Pakistan" },
+    { "raw": "Gulshan", "expect": null },
+    { "raw": "", "expect": null },
+    { "raw": "24.90", "expect": null, "why": "one number only" },
+    { "raw": "0, 0", "expect": null }
+  ],
+  "distance": [
+    { "a": { "lat": 24.8607, "lng": 67.0011 }, "b": { "lat": 31.5204, "lng": 74.3587 }, "km": 1033.0, "digits": 0, "why": "Karachi to Lahore" },
+    { "a": { "lat": 33.6844, "lng": 73.0479 }, "b": { "lat": 33.6844, "lng": 73.0479 }, "km": 0 },
+    { "a": { "lat": 33.6844, "lng": 73.0479 }, "b": { "lat": 33.7844, "lng": 73.0479 }, "km": 11.1, "why": "0.1 degree of latitude" }
+  ]
+}

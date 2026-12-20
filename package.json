@@ -1,0 +1,46 @@
+{
+  "name": "vsnp",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "Vet and Shelter Network of Pakistan website. Agent harness first; T1 adds the Vite app. Keep these scripts when T1 merges.",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "verify": "node scripts/verify.mjs",
+    "verify:fast": "node scripts/verify.mjs --fast",
+    "graph": "node scripts/graph.mjs",
+    "graph:ready": "node scripts/graph.mjs --ready",
+    "graph:draw": "node scripts/graph.mjs --mermaid --write",
+    "trace": "node scripts/trace.mjs",
+    "trace:matrix": "node scripts/trace.mjs --matrix",
+    "boundaries": "node scripts/code-graph.mjs --check --write",
+    "evals": "node evals/run.mjs",
+    "evals:agent": "node evals/agent/score.mjs",
+    "dev:fixtures": "node scripts/use-fixtures.mjs",
+    "test:kit": "node --test kit-tests/*.test.mjs --test-skip-pattern=\"^(guard-paths|session-context|post-edit|stop-verify)\"",
+    "test:kit:hooks": "node --test kit-tests/hooks.test.mjs",
+    "task": "node scripts/task.mjs"
+  },
+  "dependencies": {
+    "maplibre-gl": "^6.23.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.8"
+  },
+  "devDependencies": {
+    "@testing-library/react": "^16.3.3",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "jsdom": "^31.3.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2"
+  }
+}

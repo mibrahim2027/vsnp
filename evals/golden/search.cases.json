@@ -1,0 +1,257 @@
+{
+  "about": "Search/ranking oracle for docs/prd.md section 5. All listings are fake. 'at' is Monday 2026-12-07 10:00 Karachi. Rules pinned here: (1) filter by kind; by city (case-insensitive) or, with `near`, by distance <= 25 km; (2) species: confirmed matches, then 'species not listed' (empty array); confirmed non-matches hidden; (3) then open, unknown, closed; (4) then verified (verifiedAt within 180 days of `at`) before unverified or stale; (5) then distance ascending when `near` is given, else name A-Z. openOnly removes closed and keeps unknown. Fallback is filled only when hits is empty: up to 5 matches from anywhere ranked by distance when `near` is given (else by rules 2-5 ignoring the place filter), then up to 3 transporters (species rule applied) not already listed. Each case lists expected ids in order.",
+  "listings": [
+    {
+      "id": "k1",
+      "name": "Alpha Vet",
+      "kinds": [
+        "vet"
+      ],
+      "city": "Karachi",
+      "coords": {
+        "lat": 24.9,
+        "lng": 67.1
+      },
+      "hoursRaw": "9am to 6pm Friday Off",
+      "species": [
+        "cat",
+        "dog"
+      ],
+      "verifiedAt": "2026-11-20"
+    },
+    {
+      "id": "k2",
+      "name": "Bravo Clinic",
+      "kinds": [
+        "vet"
+      ],
+      "city": "Karachi",
+      "coords": {
+        "lat": 24.92,
+        "lng": 67.12
+      },
+      "hoursRaw": "",
+      "species": [],
+      "verifiedAt": "2026-11-01"
+    },
+    {
+      "id": "k3",
+      "name": "Charlie Pets",
+      "kinds": [
+        "vet"
+      ],
+      "city": "Karachi",
+      "coords": {
+        "lat": 24.86,
+        "lng": 67.05
+      },
+      "hoursRaw": "6pm to 2am Sunday Off",
+      "species": [
+        "cat"
+      ],
+      "verifiedAt": null
+    },
+    {
+      "id": "k4",
+      "name": "Delta Dogs",
+      "kinds": [
+        "vet"
+      ],
+      "city": "Karachi",
+      "coords": {
+        "lat": 24.885,
+        "lng": 67.085
+      },
+      "hoursRaw": "24/7",
+      "species": [
+        "dog"
+      ],
+      "verifiedAt": "2026-11-30"
+    },
+    {
+      "id": "k5",
+      "name": "Echo Shelter",
+      "kinds": [
+        "shelter"
+      ],
+      "city": "Karachi",
+      "coords": {
+        "lat": 24.95,
+        "lng": 67.15
+      },
+      "hoursRaw": "10am to 10pm",
+      "species": [
+        "cat",
+        "dog"
+      ],
+      "verifiedAt": "2025-01-01"
+    },
+    {
+      "id": "k6",
+      "name": "Foxtrot Vet",
+      "kinds": [
+        "vet"
+      ],
+      "city": "Karachi",
+      "coords": null,
+      "hoursRaw": "call first",
+      "species": [
+        "cat"
+      ],
+      "verifiedAt": "2026-12-01"
+    },
+    {
+      "id": "h1",
+      "name": "Golf Vet",
+      "kinds": [
+        "vet"
+      ],
+      "city": "Hyderabad",
+      "coords": {
+        "lat": 25.396,
+        "lng": 68.377
+      },
+      "hoursRaw": "24/7",
+      "species": [
+        "donkey",
+        "livestock"
+      ],
+      "verifiedAt": "2026-10-10"
+    },
+    {
+      "id": "t1",
+      "name": "Hotel Transport",
+      "kinds": [
+        "transporter"
+      ],
+      "city": "Hyderabad",
+      "coords": {
+        "lat": 25.4,
+        "lng": 68.36
+      },
+      "hoursRaw": "",
+      "species": [],
+      "verifiedAt": "2026-11-11"
+    },
+    {
+      "id": "t2",
+      "name": "India Movers",
+      "kinds": [
+        "transporter"
+      ],
+      "city": "Sukkur",
+      "coords": {
+        "lat": 27.7,
+        "lng": 68.86
+      },
+      "hoursRaw": "",
+      "species": [
+        "dog"
+      ],
+      "verifiedAt": null
+    }
+  ],
+  "cases": [
+    {
+      "name": "cat vets in Karachi by city",
+      "query": {
+        "species": "cat",
+        "kind": "vet",
+        "city": "karachi",
+        "at": "2026-12-07T10:00:00+05:00"
+      },
+      "hits": [
+        "k1",
+        "k6",
+        "k3",
+        "k2"
+      ],
+      "fallback": [],
+      "why": "k1 confirmed+open; k6 confirmed+unknown hours; k3 confirmed+closed (opens 6pm); k2 species not listed comes after all confirmed; k4 dog-only is hidden"
+    },
+    {
+      "name": "open only keeps unknown",
+      "query": {
+        "species": "cat",
+        "kind": "vet",
+        "city": "Karachi",
+        "openOnly": true,
+        "at": "2026-12-07T10:00:00+05:00"
+      },
+      "hits": [
+        "k1",
+        "k6",
+        "k2"
+      ],
+      "fallback": []
+    },
+    {
+      "name": "dog near a point (verified then distance)",
+      "query": {
+        "species": "dog",
+        "near": {
+          "lat": 24.89,
+          "lng": 67.09
+        },
+        "at": "2026-12-07T10:00:00+05:00"
+      },
+      "hits": [
+        "k4",
+        "k1",
+        "k5",
+        "k2"
+      ],
+      "fallback": [],
+      "why": "k4, k1 confirmed+open+verified ordered by distance (k4 is closer); k5 confirmed+open but verification stale; k2 species not listed and unknown hours; k6 has no coords so cannot be within 25 km; k3 cat-only hidden"
+    },
+    {
+      "name": "night: 1 am Tuesday",
+      "query": {
+        "species": "cat",
+        "kind": "vet",
+        "city": "Karachi",
+        "at": "2026-12-08T01:00:00+05:00"
+      },
+      "hits": [
+        "k3",
+        "k6",
+        "k1",
+        "k2"
+      ],
+      "fallback": [],
+      "why": "only k3 is open overnight; k6 unknown; k1 closed; k2 species not listed"
+    },
+    {
+      "name": "donkey in Karachi: unlisted-species vet still counts",
+      "query": {
+        "species": "donkey",
+        "city": "Karachi",
+        "at": "2026-12-07T10:00:00+05:00"
+      },
+      "hits": [
+        "k2"
+      ],
+      "fallback": [],
+      "why": "k2 has no species listed, so it is a valid (unconfirmed) Karachi hit and fallback stays empty"
+    },
+    {
+      "name": "donkey near Badin: fallback by distance",
+      "query": {
+        "species": "donkey",
+        "kind": "vet",
+        "near": {
+          "lat": 24.656,
+          "lng": 68.837
+        },
+        "at": "2026-12-07T10:00:00+05:00"
+      },
+      "hits": [],
+      "fallback": [
+        "h1",
+        "k2",
+        "t1"
+      ],
+      "why": "no vet within 25 km, so fallback: vets anywhere by distance, h1 (confirmed donkey) before k2 (species not listed); dog/cat-only vets hidden; k6 has no coords. Then transporters: t1 (species not listed); t2 is dog-only, hidden"
+    }
+  ]
+}

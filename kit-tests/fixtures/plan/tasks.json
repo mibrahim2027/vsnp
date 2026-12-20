@@ -1,0 +1,940 @@
+{
+  "version": 1,
+  "note": "Edit statuses only through `node scripts/task.mjs set`. Edit structure through the orchestrator, then run `npm run graph && npm run trace`.",
+  "phases": [
+    {
+      "id": "P1",
+      "name": "Foundation: domain core"
+    },
+    {
+      "id": "P2",
+      "name": "Data pipeline"
+    },
+    {
+      "id": "P3",
+      "name": "Clickable prototype"
+    },
+    {
+      "id": "P4",
+      "name": "Map, forms, content"
+    },
+    {
+      "id": "P5",
+      "name": "Deploy and launch"
+    },
+    {
+      "id": "P6",
+      "name": "Backlog",
+      "backlog": true
+    }
+  ],
+  "tasks": [
+    {
+      "type": "task",
+      "deps": [],
+      "reqs": [
+        "F7"
+      ],
+      "files": [
+        "package.json",
+        "tsconfig.json",
+        "vite.config.ts",
+        "index.html",
+        "src/main.tsx",
+        "src/App.tsx",
+        "src/domain/types.ts",
+        ".gitignore"
+      ],
+      "tests": [
+        "npm run build",
+        "npx vitest run --passWithNoTests"
+      ],
+      "evals": [
+        "kit-integrity"
+      ],
+      "review": "reviewer",
+      "status": "done",
+      "context": [
+        "docs/implementation-plan.md#Task 1:",
+        "docs/prd.md@F7",
+        "docs/prd.md#6. Data"
+      ],
+      "id": "T1",
+      "phase": "P1",
+      "agent": "implementer",
+      "title": "Scaffold Vite React TS app and domain types",
+      "acceptance": [
+        "Vite react-ts app builds",
+        "existing package.json scripts (graph, trace, evals, verify...) are kept, not overwritten",
+        "src/domain/types.ts matches the Listing type in Task 1 exactly",
+        "TypeScript strict mode on",
+        ".gitignore still contains data/ and .env*"
+      ]
+    },
+    {
+      "type": "task",
+      "deps": [
+        "T1"
+      ],
+      "reqs": [],
+      "files": [
+        "scripts/use-fixtures.mjs",
+        "package.json",
+        "public/listings.json"
+      ],
+      "tests": [],
+      "evals": [
+        "schema",
+        "no-real-data",
+        "privacy-canary"
+      ],
+      "review": "none",
+      "status": "todo",
+      "context": [
+        "fixtures/README.md"
+      ],
+      "id": "T1f",
+      "phase": "P1",
+      "agent": "chore-runner",
+      "title": "Wire fake fixtures into public/listings.json",
+      "acceptance": [
+        "`npm run dev:fixtures` copies fixtures/listings.fake.json to public/listings.json",
+        "fixture file itself is not edited",
+        "npm run evals passes"
+      ]
+    },
+    {
+      "type": "task",
+      "deps": [
+        "T1"
+      ],
+      "reqs": [
+        "F5"
+      ],
+      "files": [
+        "src/domain/geo.ts",
+        "src/domain/hours.ts",
+        "tests/geo.test.ts",
+        "tests/hours.test.ts"
+      ],
+      "tests": [
+        "npx vitest run tests/geo.test.ts tests/hours.test.ts"
+      ],
+      "evals": [
+        "unit"
+      ],
+      "review": "reviewer",
+      "status": "todo",
+      "context": [
+        "docs/implementation-plan.md#Task 2:",
+        "evals/golden/README.md",
+        "docs/prd.md@F5"
+      ],
+      "id": "T2",
+      "phase": "P1",
+      "agent": "implementer",
+      "title": "Coordinates, distance and opening hours",
+      "acceptance": [
+        "all Task 2 test assertions pass",
+        "tests also load every case in evals/golden/hours.cases.json and evals/golden/coords.cases.json",
+        "timezone handled as UTC+5 without device timezone",
+        "blank or unparseable hours return null, never closed"
+      ]
+    },
+    {
+      "type": "task",
+      "deps": [
+        "T2"
+      ],
+      "reqs": [
+        "F4",
+        "F5",
+        "F9"
+      ],
+      "files": [
+        "src/theme.css",
+        "src/components/ListingCard.tsx",
+        "tests/card.test.tsx"
+      ],
+      "tests": [
+        "npx vitest run tests/card.test.tsx"
+      ],
+      "evals": [
+        "content-safety"
+      ],
+      "review": "reviewer",
+      "status": "todo",
+      "context": [
+        "docs/implementation-plan.md#Task 3:",
+        "docs/prd.md#8. Design",
+        "docs/architecture/reuse-catalog.md#UI"
+      ],
+      "id": "T3",
+      "phase": "P1",
+      "agent": "implementer",
+      "title": "Theme tokens and listing card",
+      "acceptance": [
+        "status shown as text plus colour",
+        "unknown hours render \"Hours unknown, call first\"",
+        "unverified and stale (>180 days) verification shown",
+        "no star ratings anywhere",
+        "touch targets >= 44px"
+      ]
+    },
+    {
+      "type": "task",
+      "deps": [
+        "T2"
+      ],
+      "reqs": [
+        "F1",
+        "F2",
+        "F6"
+      ],
+      "files": [
+        "src/domain/search.ts",
+        "tests/search.test.ts"
+      ],
+      "tests": [
+        "npx vitest run tests/search.test.ts"
+      ],
+      "evals": [
+        "unit"
+      ],
+      "review": "reviewer",
+      "status": "todo",
+      "context": [
+        "docs/implementation-plan.md#Task 5:",
+        "docs/prd.md#5. Ranking",
+        "evals/golden/README.md"
+      ],
+      "id": "T5",
+      "phase": "P1",
+      "agent": "implementer",
+      "title": "Search and ranking",
+      "acceptance": [
+        "order and fallback exactly as PRD section 5",
+        "tests load every case in evals/golden/search.cases.json",
+        "confirmed non-matching species hidden, blank species kept"
+      ]
+    },
+    {
+      "type": "gate",
+      "deps": [
+        "T1",
+        "T1f",
+        "T2",
+        "T3",
+        "T5"
+      ],
+      "reqs": [],
+      "files": [],
+      "tests": [],
+      "evals": [
+        "kit-integrity",
+        "privacy-canary",
+        "schema",
+        "content-safety",
+        "no-real-data"
+      ],
+      "review": "none",
+      "status": "todo",
+      "context": [
+        "docs/plans/01-foundation.md#Exit criteria",
+        "docs/architecture/feedback-loops.md#L3"
+      ],
+      "id": "G1",
+      "phase": "P1",
+      "agent": "orchestrator",
+      "title": "Phase P1 gate",
+      "acceptance": [
+        "`npm run verify` passes (graph, trace, boundaries, evals, kit tests, app tests)",
+        "every task in the phase is done",
+        "phase plan exit criteria all checked in docs/STATE.md"
+      ]
+    },
+    {
+      "type": "task",
+      "deps": [
+        "G1"
+      ],
+      "reqs": [
+        "F8",
+        "F9"
+      ],
+      "files": [
+        "supabase/schema.sql",
+        "tests/schema.sql.test.ts"
+      ],
+      "tests": [
+        "npx vitest run tests/schema.sql.test.ts"
+      ],
+      "evals": [
+        "no-real-data"
+      ],
+      "review": "safety-reviewer",
+      "status": "todo",
+      "context": [
+        "docs/implementation-plan.md#Task 4:",
+        "docs/prd.md#6. Data",
+        "docs/brain.md#5. Risks found"
+      ],
+      "id": "T4a",
+      "phase": "P2",
+      "agent": "implementer",
+      "title": "Supabase schema with row-level security",
+      "acceptance": [
+        "RLS enabled on listings and submissions",
+        "anon: insert on submissions only, no select anywhere",
+        "body length check <= 2000",
+        "test parses schema.sql text and asserts the policies exist"
+      ]
+    },
+    {
+      "type": "task",
+      "deps": [
+        "G1"
+      ],
+      "reqs": [
+        "F7"
+      ],
+      "files": [
+        "scripts/import-sheet.ts",
+        "tests/import.test.ts"
+      ],
+      "tests": [
+        "npx vitest run tests/import.test.ts"
+      ],
+      "evals": [
+        "unit",
+        "no-real-data"
+      ],
+      "review": "reviewer",
+      "status": "todo",
+      "context": [
+        "docs/implementation-plan.md#Task 4:",
+        "docs/prd.md#6. Data",
+        "evals/golden/README.md",
+        "docs/brain.md#4. Data reality"
+      ],
+      "id": "T4b",
+      "phase": "P2",
+      "agent": "implementer",
+      "title": "Sheet import: mapRow, phones, species",
+      "acceptance": [
+        "tests load evals/golden/import.cases.json",
+        "breeders dropped; unknown types kept unpublished and logged",
+        "rating column never read",
+        "import report prints counts and row numbers only, never cell values"
+      ]
+    },
+    {
+      "type": "task",
+      "deps": [
+        "T4b"
+      ],
+      "reqs": [
+        "F9"
+      ],
+      "files": [
+        "scripts/publish.ts",
+        "tests/publish.test.ts"
+      ],
+      "tests": [
+        "npx vitest run tests/publish.test.ts"
+      ],
+      "evals": [
+        "privacy-canary",
+        "schema"
+      ],
+      "review": "safety-reviewer",
+      "status": "todo",
+      "context": [
+        "docs/implementation-plan.md#Task 4:",
+        "evals/golden/README.md",
+        "docs/prd.md#6. Data"
+      ],
+      "id": "T4c",
+      "phase": "P2",
+      "agent": "implementer",
+      "title": "Public export (toPublic) and publish script",
+      "acceptance": [
+        "tests load evals/golden/privacy.cases.json; no canary string ever appears in output",
+        "output built from an explicit field list, no object spread",
+        "unpublished and non-consented individuals excluded",
+        "zero listings -> non-zero exit"
+      ]
+    },
+    {
+      "type": "task",
+      "deps": [
+        "T4a",
+        "T4b"
+      ],
+      "reqs": [],
+      "files": [],
+      "tests": [],
+      "evals": [],
+      "review": "none",
+      "status": "todo",
+      "context": [
+        ".claude/skills/import-city-data/SKILL.md"
+      ],
+      "agent": "human",
+      "id": "T4d",
+      "phase": "P2",
+      "title": "Human: export sheet to data/, run import, review counts",
+      "acceptance": [
+        "CSV saved under data/ (gitignored)",
+        "import report counts pasted into docs/STATE.md (no row contents)",
+        "agents never read data/"
+      ]
+    },
+    {
+      "type": "gate",
+      "deps": [
+        "T4a",
+        "T4b",
+        "T4c",
+        "T4d"
+      ],
+      "reqs": [],
+      "files": [],
+      "tests": [],
+      "evals": [
+        "kit-integrity",
+        "privacy-canary",
+        "schema",
+        "content-safety",
+        "no-real-data"
+      ],
+      "review": "none",
+      "status": "todo",
+      "context": [
+        "docs/plans/02-data.md#Exit criteria",
+        "docs/architecture/feedback-loops.md#L3"
+      ],
+      "id": "G2",
+      "phase": "P2",
+      "agent": "orchestrator",
+      "title": "Phase P2 gate",
+      "acceptance": [
+        "`npm run verify` passes (graph, trace, boundaries, evals, kit tests, app tests)",
+        "every task in the phase is done",
+        "phase plan exit criteria all checked in docs/STATE.md",
+        "safety-reviewer signed off T4a and T4c"
+      ]
+    },
+    {
+      "type": "task",
+      "deps": [
+        "G2"
+      ],
+      "reqs": [
+        "F1",
+        "F2",
+        "F4",
+        "F6"
+      ],
+      "files": [
+        "src/App.tsx",
+        "src/data.ts",
+        "src/pages/Home.tsx",
+        "src/pages/Results.tsx",
+        "src/pages/Listing.tsx",
+        "src/components/Filters.tsx",
+        "tests/flow.test.tsx"
+      ],
+      "tests": [
+        "npx vitest run tests/flow.test.tsx"
+      ],
+      "evals": [
+        "content-safety",
+        "privacy-canary"
+      ],
+      "review": "reviewer",
+      "status": "todo",
+      "context": [
+        "docs/implementation-plan.md#Task 6:",
+        "docs/prd.md#7. Non-functional",
+        "docs/architecture/reuse-catalog.md#UI",
+        "docs/plans/03-prototype.md#Screens"
+      ],
+      "id": "T6",
+      "phase": "P3",
+      "agent": "implementer",
+      "title": "Finder flow: home, results, listing detail",
+      "acceptance": [
+        "find -> call in 3 taps from home",
+        "location denied -> city picker",
+        "listings load failure shows retry",
+        "filters live in URL",
+        "usable at 360px wide (screenshot via webapp-testing skill)"
+      ]
+    },
+    {
+      "type": "task",
+      "deps": [
+        "T6"
+      ],
+      "reqs": [],
+      "files": [],
+      "tests": [],
+      "evals": [],
+      "review": "none",
+      "status": "todo",
+      "context": [
+        "docs/brain.md#6. Ask the team"
+      ],
+      "agent": "human",
+      "id": "T6p",
+      "phase": "P3",
+      "title": "Human: show prototype to the team, collect decisions",
+      "acceptance": [
+        "team saw preview link",
+        "answers to brain.md section 6 recorded in docs/DECISIONS.md",
+        "design feedback turned into tasks by orchestrator"
+      ]
+    },
+    {
+      "type": "gate",
+      "deps": [
+        "T6",
+        "T6p"
+      ],
+      "reqs": [],
+      "files": [],
+      "tests": [],
+      "evals": [
+        "kit-integrity",
+        "privacy-canary",
+        "schema",
+        "content-safety",
+        "no-real-data"
+      ],
+      "review": "none",
+      "status": "todo",
+      "context": [
+        "docs/plans/03-prototype.md#Exit criteria",
+        "docs/architecture/feedback-loops.md#L3"
+      ],
+      "id": "G3",
+      "phase": "P3",
+      "agent": "orchestrator",
+      "title": "Phase P3 gate",
+      "acceptance": [
+        "`npm run verify` passes (graph, trace, boundaries, evals, kit tests, app tests)",
+        "every task in the phase is done",
+        "phase plan exit criteria all checked in docs/STATE.md"
+      ]
+    },
+    {
+      "type": "task",
+      "deps": [
+        "G3"
+      ],
+      "reqs": [
+        "F3"
+      ],
+      "files": [
+        "src/components/MapView.tsx",
+        "src/pages/Results.tsx",
+        "tests/map.test.tsx"
+      ],
+      "tests": [
+        "npx vitest run tests/map.test.tsx",
+        "npm run build"
+      ],
+      "evals": [
+        "content-safety"
+      ],
+      "review": "reviewer",
+      "status": "todo",
+      "context": [
+        "docs/implementation-plan.md#Task 7:",
+        "docs/architecture/reuse-catalog.md#Maps"
+      ],
+      "id": "T7",
+      "phase": "P4",
+      "agent": "implementer",
+      "title": "Lazy-loaded map synced with list",
+      "acceptance": [
+        "map in its own chunk",
+        "list works with tiles blocked",
+        "area-precision entries drawn as circles",
+        "OpenFreeMap attribution visible"
+      ]
+    },
+    {
+      "type": "task",
+      "deps": [
+        "G3"
+      ],
+      "reqs": [
+        "F8"
+      ],
+      "files": [
+        "src/pages/Report.tsx",
+        "src/lib/submit.ts",
+        "tests/report.test.tsx"
+      ],
+      "tests": [
+        "npx vitest run tests/report.test.tsx"
+      ],
+      "evals": [
+        "content-safety",
+        "privacy-canary"
+      ],
+      "review": "safety-reviewer",
+      "status": "todo",
+      "context": [
+        "docs/implementation-plan.md#Task 8:",
+        "docs/brain.md#5. Risks found"
+      ],
+      "id": "T8a",
+      "phase": "P4",
+      "agent": "implementer",
+      "title": "Private report and suggestion form",
+      "acceptance": [
+        "anon key only",
+        "honeypot blocks bots",
+        "typed text kept on failure",
+        "copy says reports are private",
+        "no public display of reports anywhere"
+      ]
+    },
+    {
+      "type": "task",
+      "deps": [
+        "G3"
+      ],
+      "reqs": [
+        "F10",
+        "F11"
+      ],
+      "files": [
+        "src/pages/Emergency.tsx",
+        "src/pages/About.tsx",
+        "tests/pages.test.tsx"
+      ],
+      "tests": [
+        "npx vitest run tests/pages.test.tsx"
+      ],
+      "evals": [
+        "content-safety"
+      ],
+      "review": "safety-reviewer",
+      "status": "todo",
+      "context": [
+        "docs/implementation-plan.md#Task 8:",
+        "docs/prd.md@F10",
+        "docs/brain.md#5. Risks found"
+      ],
+      "id": "T8b",
+      "phase": "P4",
+      "agent": "implementer",
+      "title": "Emergency and About pages",
+      "acceptance": [
+        "Emergency page contains the exact required sentence",
+        "no treatment, remedy or dosing instructions",
+        "find-an-open-vet button first"
+      ]
+    },
+    {
+      "type": "task",
+      "deps": [
+        "T8b"
+      ],
+      "reqs": [],
+      "files": [],
+      "tests": [],
+      "evals": [],
+      "review": "none",
+      "status": "todo",
+      "context": [],
+      "agent": "human",
+      "id": "T8v",
+      "phase": "P4",
+      "title": "Human: named vet reviews the emergency page",
+      "acceptance": [
+        "vet name and date recorded in docs/DECISIONS.md",
+        "any wording changes applied by an implementer task"
+      ]
+    },
+    {
+      "type": "gate",
+      "deps": [
+        "T7",
+        "T8a",
+        "T8b",
+        "T8v"
+      ],
+      "reqs": [],
+      "files": [],
+      "tests": [],
+      "evals": [
+        "kit-integrity",
+        "privacy-canary",
+        "schema",
+        "content-safety",
+        "no-real-data"
+      ],
+      "review": "none",
+      "status": "todo",
+      "context": [
+        "docs/plans/04-map-forms.md#Exit criteria",
+        "docs/architecture/feedback-loops.md#L3"
+      ],
+      "id": "G4",
+      "phase": "P4",
+      "agent": "orchestrator",
+      "title": "Phase P4 gate",
+      "acceptance": [
+        "`npm run verify` passes (graph, trace, boundaries, evals, kit tests, app tests)",
+        "every task in the phase is done",
+        "phase plan exit criteria all checked in docs/STATE.md",
+        "safety-reviewer signed off T8a and T8b"
+      ]
+    },
+    {
+      "type": "task",
+      "deps": [
+        "G4"
+      ],
+      "reqs": [
+        "F9"
+      ],
+      "files": [
+        ".github/workflows/publish.yml",
+        "README.md"
+      ],
+      "tests": [
+        "npm run verify"
+      ],
+      "evals": [
+        "privacy-canary",
+        "schema",
+        "no-real-data"
+      ],
+      "review": "safety-reviewer",
+      "status": "todo",
+      "context": [
+        "docs/implementation-plan.md#Task 9:",
+        "docs/DECISIONS.md#ADR-005"
+      ],
+      "id": "T9a",
+      "phase": "P5",
+      "agent": "implementer",
+      "title": "Daily publish workflow and Cloudflare Pages deploy",
+      "acceptance": [
+        "service key only in repo secrets",
+        "deploy refuses on 0 listings or failing verify",
+        "manual run green",
+        "volunteer runbook in README"
+      ]
+    },
+    {
+      "type": "task",
+      "deps": [
+        "T9a",
+        "T4d",
+        "T8v"
+      ],
+      "reqs": [],
+      "files": [],
+      "tests": [],
+      "evals": [],
+      "review": "none",
+      "status": "todo",
+      "context": [
+        "docs/implementation-plan.md#Launch gate"
+      ],
+      "agent": "human",
+      "id": "T9b",
+      "phase": "P5",
+      "title": "Human: launch gate checklist",
+      "acceptance": [
+        "red-list decision made",
+        "listed individuals consented",
+        "a volunteer owns corrections",
+        "every published phone number called"
+      ]
+    },
+    {
+      "type": "gate",
+      "deps": [
+        "T9a",
+        "T9b"
+      ],
+      "reqs": [],
+      "files": [],
+      "tests": [],
+      "evals": [
+        "kit-integrity",
+        "privacy-canary",
+        "schema",
+        "content-safety",
+        "no-real-data"
+      ],
+      "review": "none",
+      "status": "todo",
+      "context": [
+        "docs/plans/05-launch.md#Exit criteria",
+        "docs/architecture/feedback-loops.md#L3"
+      ],
+      "id": "G5",
+      "phase": "P5",
+      "agent": "orchestrator",
+      "title": "Phase P5 gate",
+      "acceptance": [
+        "`npm run verify` passes (graph, trace, boundaries, evals, kit tests, app tests)",
+        "every task in the phase is done",
+        "phase plan exit criteria all checked in docs/STATE.md"
+      ]
+    },
+    {
+      "type": "task",
+      "deps": [],
+      "reqs": [
+        "F12"
+      ],
+      "files": [],
+      "tests": [],
+      "evals": [
+        "unit"
+      ],
+      "review": "reviewer",
+      "status": "backlog",
+      "context": [
+        "docs/prd.md@F12"
+      ],
+      "id": "B12",
+      "phase": "P6",
+      "agent": "implementer",
+      "title": "Learn section with vetted links",
+      "acceptance": [
+        "re-plan with orchestrator before starting: expand into concrete tasks"
+      ]
+    },
+    {
+      "type": "task",
+      "deps": [],
+      "reqs": [
+        "F13"
+      ],
+      "files": [],
+      "tests": [],
+      "evals": [
+        "unit"
+      ],
+      "review": "reviewer",
+      "status": "backlog",
+      "context": [
+        "docs/prd.md@F13"
+      ],
+      "id": "B13",
+      "phase": "P6",
+      "agent": "implementer",
+      "title": "Shelter intake, capacity and cost fields",
+      "acceptance": [
+        "re-plan with orchestrator before starting: expand into concrete tasks"
+      ]
+    },
+    {
+      "type": "task",
+      "deps": [],
+      "reqs": [
+        "F14"
+      ],
+      "files": [],
+      "tests": [],
+      "evals": [
+        "unit"
+      ],
+      "review": "reviewer",
+      "status": "backlog",
+      "context": [
+        "docs/prd.md@F14"
+      ],
+      "id": "B14",
+      "phase": "P6",
+      "agent": "implementer",
+      "title": "Service tags (low-cost, exotics, wildlife...)",
+      "acceptance": [
+        "re-plan with orchestrator before starting: expand into concrete tasks"
+      ]
+    },
+    {
+      "type": "task",
+      "deps": [],
+      "reqs": [
+        "F15"
+      ],
+      "files": [],
+      "tests": [],
+      "evals": [
+        "unit"
+      ],
+      "review": "reviewer",
+      "status": "backlog",
+      "context": [
+        "docs/prd.md@F15"
+      ],
+      "id": "B15",
+      "phase": "P6",
+      "agent": "implementer",
+      "title": "Consultation fee field",
+      "acceptance": [
+        "re-plan with orchestrator before starting: expand into concrete tasks"
+      ]
+    },
+    {
+      "type": "task",
+      "deps": [],
+      "reqs": [
+        "F16"
+      ],
+      "files": [],
+      "tests": [],
+      "evals": [
+        "unit"
+      ],
+      "review": "reviewer",
+      "status": "backlog",
+      "context": [
+        "docs/prd.md@F16"
+      ],
+      "id": "B16",
+      "phase": "P6",
+      "agent": "implementer",
+      "title": "Coverage gaps page",
+      "acceptance": [
+        "re-plan with orchestrator before starting: expand into concrete tasks"
+      ]
+    },
+    {
+      "type": "task",
+      "deps": [],
+      "reqs": [
+        "F17"
+      ],
+      "files": [],
+      "tests": [],
+      "evals": [
+        "unit"
+      ],
+      "review": "reviewer",
+      "status": "backlog",
+      "context": [
+        "docs/prd.md@F17"
+      ],
+      "id": "B17",
+      "phase": "P6",
+      "agent": "implementer",
+      "title": "Verified rescuers with sponsorship and bills",
+      "acceptance": [
+        "re-plan with orchestrator before starting: expand into concrete tasks"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,83 @@
+graph LR
+  subgraph P1["P1 Foundation: domain core"]
+    T1["T1 Scaffold Vite React TS app and domain types<br/>implementer"]:::todo
+    T1f["T1f Wire fake fixtures into public/listings.json<br/>chore-runner"]:::todo
+    T2["T2 Coordinates, distance and opening hours<br/>implementer"]:::todo
+    T3["T3 Theme tokens and listing card<br/>implementer"]:::todo
+    T5["T5 Search and ranking<br/>implementer"]:::todo
+    G1["G1 Phase P1 gate<br/>orchestrator"]:::todo
+  end
+  subgraph P2["P2 Data pipeline"]
+    T4a["T4a Supabase schema with row-level security<br/>implementer"]:::todo
+    T4b["T4b Sheet import: mapRow, phones, species<br/>implementer"]:::todo
+    T4c["T4c Public export (toPublic) and publish script<br/>implementer"]:::todo
+    T4d["T4d Human: export sheet to data/, run import, review counts<br/>human"]:::todo
+    G2["G2 Phase P2 gate<br/>orchestrator"]:::todo
+  end
+  subgraph P3["P3 Clickable prototype"]
+    T6["T6 Finder flow: home, results, listing detail<br/>implementer"]:::todo
+    T6p["T6p Human: show prototype to the team, collect decisions<br/>human"]:::todo
+    G3["G3 Phase P3 gate<br/>orchestrator"]:::todo
+  end
+  subgraph P4["P4 Map, forms, content"]
+    T7["T7 Lazy-loaded map synced with list<br/>implementer"]:::todo
+    T8a["T8a Private report and suggestion form<br/>implementer"]:::todo
+    T8b["T8b Emergency and About pages<br/>implementer"]:::todo
+    T8v["T8v Human: named vet reviews the emergency page<br/>human"]:::todo
+    G4["G4 Phase P4 gate<br/>orchestrator"]:::todo
+  end
+  subgraph P5["P5 Deploy and launch"]
+    T9a["T9a Daily publish workflow and Cloudflare Pages deploy<br/>implementer"]:::todo
+    T9b["T9b Human: launch gate checklist<br/>human"]:::todo
+    G5["G5 Phase P5 gate<br/>orchestrator"]:::todo
+  end
+  subgraph P6["P6 Backlog"]
+    B12["B12 Learn section with vetted links<br/>implementer"]:::backlog
+    B13["B13 Shelter intake, capacity and cost fields<br/>implementer"]:::backlog
+    B14["B14 Service tags (low-cost, exotics, wildlife...)<br/>implementer"]:::backlog
+    B15["B15 Consultation fee field<br/>implementer"]:::backlog
+    B16["B16 Coverage gaps page<br/>implementer"]:::backlog
+    B17["B17 Verified rescuers with sponsorship and bills<br/>implementer"]:::backlog
+  end
+  T1 --> T1f
+  T1 --> T2
+  T2 --> T3
+  T2 --> T5
+  T1 --> G1
+  T1f --> G1
+  T2 --> G1
+  T3 --> G1
+  T5 --> G1
+  G1 --> T4a
+  G1 --> T4b
+  T4b --> T4c
+  T4a --> T4d
+  T4b --> T4d
+  T4a --> G2
+  T4b --> G2
+  T4c --> G2
+  T4d --> G2
+  G2 --> T6
+  T6 --> T6p
+  T6 --> G3
+  T6p --> G3
+  G3 --> T7
+  G3 --> T8a
+  G3 --> T8b
+  T8b --> T8v
+  T7 --> G4
+  T8a --> G4
+  T8b --> G4
+  T8v --> G4
+  G4 --> T9a
+  T9a --> T9b
+  T4d --> T9b
+  T8v --> T9b
+  T9a --> G5
+  T9b --> G5
+  classDef done fill:#d1fae5,stroke:#047857
+  classDef doing fill:#dbeafe,stroke:#1d4ed8
+  classDef review fill:#ede9fe,stroke:#6d28d9
+  classDef blocked fill:#fee2e2,stroke:#b91c1c
+  classDef backlog fill:#f3f4f6,stroke:#9ca3af,stroke-dasharray:3
+  classDef todo fill:#fff,stroke:#475569

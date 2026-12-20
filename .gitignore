@@ -1,0 +1,9 @@
+node_modules/
+dist/
+coverage/
+.vite/
+data/
+.env*
+.claude/settings.local.json
+.claude/.stop-attempts
+*.log

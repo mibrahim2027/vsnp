@@ -1,0 +1,57 @@
+{
+  "about": "Sheet-row -> ListingRow oracle for scripts/import-sheet.ts (task T4b). Rows use the team sheet's real header names, including the trailing space after 'Services/Species they take in '. Match headers by trimmed prefix. All values are fake. `expect` is a partial match (toMatchObject); `null` means the row is dropped.",
+  "headers": {
+    "name": "Name of place / vet / shelter / resource person",
+    "city": "City",
+    "type": "Resource type",
+    "phone": "Phone Number",
+    "rating": "Rating (X/5) and no of reviews",
+    "comments": "Comments (your experience, staff friendliness and behavior, capacity)",
+    "address": "Address",
+    "website": "Website",
+    "maps": "Google Maps Link",
+    "coords": "Coordinates on the map (e.g. 24.87425, 67.11842)",
+    "timings": "Timings",
+    "species": "Services/Species they take in "
+  },
+  "phones": [
+    { "raw": "0300 0000000", "expect": ["+923000000000"] },
+    { "raw": "03000000001", "expect": ["+923000000001"] },
+    { "raw": "021 00000000 / 0300 0000000", "expect": ["+922100000000", "+923000000000"] },
+    { "raw": "+92 300 0000002", "expect": ["+923000000002"] },
+    { "raw": "", "expect": [] },
+    { "raw": "ask on instagram", "expect": [] }
+  ],
+  "species": [
+    { "raw": "Adult cats , dogs, wildlife (licensed)", "expect": ["cat", "dog", "wildlife"] },
+    { "raw": "Dogs, Puppies", "expect": ["dog"] },
+    { "raw": "Cats, kittens", "expect": ["cat"] },
+    { "raw": "Special need animals( Cats, dogs)", "expect": ["cat", "dog"] },
+    { "raw": "Dogs, cats, rabbits, turtles, tortoises, hamsters", "expect": ["dog", "cat", "rabbit", "reptile", "other"] },
+    { "raw": "birds, parrots", "expect": ["bird"] },
+    { "raw": "donkeys, horses, cows", "expect": ["donkey", "livestock"] },
+    { "raw": "", "expect": [] }
+  ],
+  "rows": [
+    { "name": "clinic with everything",
+      "row": { "name": "Fake Clinic One", "city": "Karachi", "type": "Animal clinic", "phone": "0300 0000001", "rating": "4.8 (266)", "comments": "CANARY_PRIVATE_COMMENT_IMPORT_1", "address": "Street 1, Fake Block", "coords": "24.908600, 67.120736", "timings": "9am to 6pm Friday Off", "species": "Adult cats , dogs" },
+      "expect": { "name": "Fake Clinic One", "kinds": ["vet"], "city": "Karachi", "coords": { "lat": 24.9086, "lng": 67.120736 }, "precision": "exact", "phones": ["+923000000001"], "hoursRaw": "9am to 6pm Friday Off", "species": ["cat", "dog"], "published": false, "consent": false, "verifiedAt": null, "privateComment": "CANARY_PRIVATE_COMMENT_IMPORT_1" },
+      "mustNotHaveKeys": ["rating", "ratings"] },
+    { "name": "two types in one cell",
+      "row": { "name": "Fake Clinic Two", "city": "Lahore", "type": "Animal clinic, Pet Supplies", "phone": "0300 0000002", "coords": "31.4703, 74.3914" },
+      "expect": { "kinds": ["vet", "supplies"], "hours": null, "species": [] } },
+    { "name": "breeder is dropped", "row": { "name": "Fake Cattery", "city": "Karachi", "type": "Pet Breeder", "phone": "0300 0000003" }, "expect": null },
+    { "name": "home boarding is rounded and has no address",
+      "row": { "name": "Fake Home Boarding", "city": "Karachi", "type": "Boarding / pet sitting", "phone": "0300 0000004", "address": "Flat 9, Fake Towers", "coords": "24.812959, 67.012007" },
+      "expect": { "kinds": ["boarding"], "coords": { "lat": 24.81, "lng": 67.01 }, "precision": "area", "address": null, "published": false } },
+    { "name": "swapped coordinates become null",
+      "row": { "name": "Fake Clinic Three", "city": "Karachi", "type": "Animal clinic", "coords": "67.12, 24.90" },
+      "expect": { "coords": null } },
+    { "name": "unknown type kept, unpublished, logged",
+      "row": { "name": "Fake Groomer", "city": "Islamabad", "type": "Grooming salon", "phone": "0300 0000005" },
+      "expect": { "kinds": [], "published": false } },
+    { "name": "blank timings stay unknown",
+      "row": { "name": "Fake Shelter", "city": "Islamabad", "type": "Shelter", "timings": "" },
+      "expect": { "kinds": ["shelter"], "hours": null, "hoursRaw": null } }
+  ]
+}
