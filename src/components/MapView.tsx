@@ -55,7 +55,7 @@ export function MapView({ hits, onSelect }: Props) {
         const accent =
           (typeof getComputedStyle === 'function'
             ? getComputedStyle(document.documentElement).getPropertyValue('--blue').trim()
-            : '') || 'rgb(31, 95, 191)'
+            : '') || 'rgb(24, 86, 184)'
 
         map.addSource('area-listings', {
           type: 'geojson',
@@ -97,23 +97,14 @@ export function MapView({ hits, onSelect }: Props) {
   }, [hits, onSelect])
 
   return (
-    <section aria-label="Map view" style={{ display: 'grid', gap: '0.5rem' }}>
+    <section aria-label="Map view" className="map-panel">
       {tileError && (
-        <p role="status" style={{ margin: 0, color: 'var(--warn)', fontSize: '0.875rem' }}>
+        <p role="status" className="alert-box alert-box--error">
           Map tiles unavailable — use the list view.
         </p>
       )}
-      <div
-        ref={containerRef}
-        style={{
-          width: '100%',
-          minHeight: '22rem',
-          borderRadius: 'var(--radius)',
-          border: '1px solid var(--line)',
-          overflow: 'hidden',
-        }}
-      />
-      <p style={{ margin: 0, color: 'var(--muted)', fontSize: '0.75rem' }}>
+      <div ref={containerRef} className="map-canvas" />
+      <p className="map-attribution">
         Map tiles by OpenFreeMap · © OpenStreetMap contributors
       </p>
     </section>

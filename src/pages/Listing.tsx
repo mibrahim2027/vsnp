@@ -1,5 +1,5 @@
-import type { CSSProperties } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import { ArrowLeft, Check, Clock, Flag, MessageCircle, Navigation, Phone } from 'lucide-react'
 import { openStatus } from '../domain/hours'
 import type { Listing as ListingType } from '../domain/types'
 
@@ -19,42 +19,31 @@ const STATUS_TEXT = {
   unknown: 'Hours unknown, call first',
 } as const
 
-const actionLinkStyle: CSSProperties = {
-  display: 'inline-flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  minHeight: 'var(--tap)',
-  minWidth: 'var(--tap)',
-  padding: '0 var(--space)',
-  borderRadius: 'var(--radius)',
-  border: '1px solid var(--line)',
-  background: 'var(--surface)',
-  color: 'var(--ink)',
-  fontWeight: 600,
-  textDecoration: 'none',
-}
-
-function verificationLabel(verifiedAt: string | null): string {
-  if (!verifiedAt) return 'Unverified'
+function verificationLabel(verifiedAt: string | null): { text: string; ok: boolean } {
+  if (!verifiedAt) return { text: 'Unverified', ok: false }
   const age = (Date.now() - new Date(verifiedAt).getTime()) / DAY_MS
-  return age > STALE_DAYS ? 'Verification out of date' : `Verified ${verifiedAt}`
+  return age > STALE_DAYS
+    ? { text: 'Verification out of date', ok: false }
+    : { text: `Verified ${verifiedAt}`, ok: true }
 }
 
-/** Listing detail page with call, WhatsApp (+923 only), directions, and facts. */
+/** Listing detail page with cobalt banner, call/WhatsApp/Directions, and facts table. */
 export function Listing({ listings, loading, error, onRetry }: Props) {
   const { id } = useParams()
 
-  if (loading) return <p>Loading listing...</p>
+  if (loading) return <p className="page-subtitle">Loading listing...</p>
 
   if (error) {
     return (
-      <section style={{ display: 'grid', gap: 'var(--space)' }}>
-        <p role="alert" style={{ color: 'var(--urgent)', fontWeight: 600 }}>
+      <section className="panel">
+        <p role="alert" className="alert-box alert-box--error">
           Could not load listings
         </p>
-        <button type="button" onClick={onRetry} style={actionLinkStyle}>
-          Retry
-        </button>
+        <div>
+          <button type="button" onClick={onRetry} className="btn btn--primary">
+            Retry
+          </button>
+        </div>
       </section>
     )
   }
@@ -62,98 +51,110 @@ export function Listing({ listings, loading, error, onRetry }: Props) {
   const listing = listings.find((l) => l.id === id)
   if (!listing) {
     return (
-      <section style={{ display: 'grid', gap: 'var(--space)' }}>
-        <p>Listing not found</p>
-        <Link to="/" style={actionLinkStyle}>
-          Back to home
-        </Link>
+      <section className="panel">
+        <p className="page-subtitle">Listing not found</p>
+        <div>
+          <Link to="/" className="btn btn--secondary">
+            Back to home
+          </Link>
+        </div>
       </section>
     )
   }
 
   const status = openStatus(listing.hours, new Date())
+  const verified = verificationLabel(listing.verifiedAt)
   const address = listing.address ?? (listing.area ? `${listing.area} (area only)` : listing.city)
+  const place = [listing.area, listing.city].filter(Boolean).join(', ')
+  const primaryPhone = listing.phones[0]
 
   return (
-    <article style={{ display: 'grid', gap: 'var(--space)' }}>
-      <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontSize: '1.5rem' }}>{listing.name}</h1>
-      <p className={`card__status card__status--${status}`} style={{ margin: 0 }}>
-        {STATUS_TEXT[status]}
-      </p>
-      <p style={{ margin: 0, color: 'var(--muted)' }}>{verificationLabel(listing.verifiedAt)}</p>
+    <article className="detail-stack">
+      <div className="hero-banner scallop-edge">
+        <div className="hero-banner__top">
+          <Link to="/find" className="hero-banner__back" aria-label="Back to results">
+            <ArrowLeft size={20} aria-hidden="true" />
+          </Link>
+          <span className="sample-pill">Sample data</span>
+        </div>
+        <h1 className="hero-banner__title">{listing.name}</h1>
+        <p className="hero-banner__sub">
+          {listing.kinds.join(', ')} in {place}
+        </p>
+      </div>
 
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
-        {listing.phones.map((phone) => (
-          <div key={phone} style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
-            <a
-              href={`tel:${phone}`}
-              style={{
-                ...actionLinkStyle,
-                background: 'var(--blue)',
-                color: 'var(--surface)',
-                borderColor: 'var(--blue)',
-              }}
-            >
-              Call {phone}
-            </a>
-            {phone.startsWith('+923') && (
-              <a
-                href={`https://wa.me/${phone.slice(1)}`}
-                target="_blank"
-                rel="noreferrer"
-                style={actionLinkStyle}
-              >
-                WhatsApp
-              </a>
-            )}
-          </div>
-        ))}
+      <div className="action-row" style={{ alignItems: 'center' }}>
+        <p className={`status-pill card__status card__status--${status}`} style={{ margin: 0 }}>
+          <Clock size={13} aria-hidden="true" />
+          <span>{STATUS_TEXT[status]}</span>
+        </p>
+        <p className={verified.ok ? 'card__verified-ok' : 'card__note--warn'} style={{ margin: 0 }}>
+          {verified.ok && <Check size={14} aria-hidden="true" />}
+          <span>{verified.text}</span>
+        </p>
+      </div>
+
+      {primaryPhone && (
+        <a href={`tel:${primaryPhone}`} className="btn btn--primary btn--full">
+          <Phone size={17} aria-hidden="true" />
+          <span>Call {primaryPhone}</span>
+        </a>
+      )}
+
+      {listing.phones.slice(1).map((phone) => (
+        <a key={phone} href={`tel:${phone}`} className="btn btn--primary btn--full">
+          <Phone size={17} aria-hidden="true" />
+          <span>Call {phone}</span>
+        </a>
+      ))}
+
+      <div className="action-grid-2">
+        {primaryPhone?.startsWith('+923') && (
+          <a
+            href={`https://wa.me/${primaryPhone.slice(1)}`}
+            target="_blank"
+            rel="noreferrer"
+            className="btn btn--secondary"
+          >
+            <MessageCircle size={17} aria-hidden="true" />
+            <span>WhatsApp</span>
+          </a>
+        )}
 
         {listing.coords !== null && (
           <a
             href={`https://www.google.com/maps/dir/?api=1&destination=${listing.coords.lat},${listing.coords.lng}`}
             target="_blank"
             rel="noreferrer"
-            style={actionLinkStyle}
+            className="btn btn--secondary"
           >
-            Directions
+            <Navigation size={17} aria-hidden="true" />
+            <span>Directions</span>
           </a>
         )}
       </div>
 
-      <dl
-        style={{
-          margin: 0,
-          padding: 'var(--space)',
-          borderRadius: 'var(--radius)',
-          border: '1px solid var(--line)',
-          background: 'var(--surface)',
-          display: 'grid',
-          gap: '0.5rem',
-        }}
-      >
-        <div>
-          <dt style={{ fontWeight: 600 }}>Treats</dt>
-          <dd style={{ margin: 0 }}>
-            {listing.species.length > 0 ? listing.species.join(', ') : 'Species not listed'}
-          </dd>
+      <dl className="facts-list">
+        <div className="facts-row">
+          <dt>Treats</dt>
+          <dd>{listing.species.length > 0 ? listing.species.join(', ') : 'Species not listed'}</dd>
         </div>
-        <div>
-          <dt style={{ fontWeight: 600 }}>Also offers</dt>
-          <dd style={{ margin: 0 }}>{listing.kinds.join(', ')}</dd>
+        <div className="facts-row">
+          <dt>Also offers</dt>
+          <dd>{listing.kinds.join(', ')}</dd>
         </div>
-        <div>
-          <dt style={{ fontWeight: 600 }}>Hours</dt>
-          <dd style={{ margin: 0 }}>{listing.hoursRaw ?? 'Hours unknown, call first'}</dd>
+        <div className="facts-row">
+          <dt>Hours</dt>
+          <dd>{listing.hoursRaw ?? 'Hours unknown, call first'}</dd>
         </div>
-        <div>
-          <dt style={{ fontWeight: 600 }}>Address</dt>
-          <dd style={{ margin: 0 }}>{address}</dd>
+        <div className="facts-row">
+          <dt>Address</dt>
+          <dd>{address}</dd>
         </div>
         {listing.website && (
-          <div>
-            <dt style={{ fontWeight: 600 }}>Website</dt>
-            <dd style={{ margin: 0 }}>
+          <div className="facts-row">
+            <dt>Website</dt>
+            <dd>
               <a href={listing.website} target="_blank" rel="noreferrer">
                 {listing.website}
               </a>
@@ -161,27 +162,19 @@ export function Listing({ listings, loading, error, onRetry }: Props) {
           </div>
         )}
         {listing.publicNote && (
-          <div>
-            <dt style={{ fontWeight: 600 }}>Note</dt>
-            <dd style={{ margin: 0 }}>{listing.publicNote}</dd>
+          <div className="facts-row">
+            <dt>Note</dt>
+            <dd>{listing.publicNote}</dd>
           </div>
         )}
       </dl>
 
-      <p style={{ margin: 0, fontSize: '0.875rem' }}>
-        <Link
-          to={`/report?type=report&listing=${listing.id}`}
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            minHeight: 'var(--tap)',
-            color: 'var(--blue)',
-            fontWeight: 600,
-          }}
-        >
-          Report a problem with this listing
+      <div>
+        <Link to={`/report?type=report&listing=${listing.id}`} className="btn btn--ghost btn--full">
+          <Flag size={16} aria-hidden="true" />
+          <span>Report a problem with this listing</span>
         </Link>
-      </p>
+      </div>
     </article>
   )
 }

@@ -3,6 +3,7 @@
   "nodes": {
     "src/App.tsx": {
       "imports": [
+        "src/components/AnimalIcons.tsx",
         "src/data.ts",
         "src/domain/types.ts",
         "src/lib/submit.ts",
@@ -15,19 +16,29 @@
       ],
       "packages": [
         "react",
-        "react-router-dom"
+        "react-router-dom",
+        "lucide-react"
       ],
       "importedBy": [
         "src/main.tsx"
+      ]
+    },
+    "src/components/AnimalIcons.tsx": {
+      "imports": [
+        "src/domain/types.ts"
+      ],
+      "packages": [],
+      "importedBy": [
+        "src/App.tsx",
+        "src/pages/Home.tsx",
+        "src/pages/Results.tsx"
       ]
     },
     "src/components/Filters.tsx": {
       "imports": [
         "src/domain/types.ts"
       ],
-      "packages": [
-        "react"
-      ],
+      "packages": [],
       "importedBy": [
         "src/pages/Results.tsx"
       ]
@@ -36,8 +47,11 @@
       "imports": [
         "src/domain/types.ts"
       ],
-      "packages": [],
+      "packages": [
+        "lucide-react"
+      ],
       "importedBy": [
+        "src/pages/Emergency.tsx",
         "src/pages/Results.tsx"
       ]
     },
@@ -93,6 +107,7 @@
       "packages": [],
       "importedBy": [
         "src/components/MapView.tsx",
+        "src/pages/Emergency.tsx",
         "src/pages/Results.tsx"
       ]
     },
@@ -110,6 +125,7 @@
       "packages": [],
       "importedBy": [
         "src/App.tsx",
+        "src/components/AnimalIcons.tsx",
         "src/components/Filters.tsx",
         "src/components/ListingCard.tsx",
         "src/data.ts",
@@ -117,6 +133,7 @@
         "src/domain/hours.ts",
         "src/domain/search.ts",
         "src/domain/types.spec.ts",
+        "src/pages/Emergency.tsx",
         "src/pages/Home.tsx",
         "src/pages/Listing.tsx",
         "src/pages/Results.tsx",
@@ -136,6 +153,8 @@
         "src/App.tsx"
       ],
       "packages": [
+        "@fontsource/baloo-2",
+        "@fontsource/dm-sans",
         "react",
         "react-dom"
       ],
@@ -144,16 +163,22 @@
     "src/pages/About.tsx": {
       "imports": [],
       "packages": [
-        "react-router-dom"
+        "react-router-dom",
+        "lucide-react"
       ],
       "importedBy": [
         "src/App.tsx"
       ]
     },
     "src/pages/Emergency.tsx": {
-      "imports": [],
+      "imports": [
+        "src/components/ListingCard.tsx",
+        "src/domain/search.ts",
+        "src/domain/types.ts"
+      ],
       "packages": [
-        "react-router-dom"
+        "react-router-dom",
+        "lucide-react"
       ],
       "importedBy": [
         "src/App.tsx"
@@ -161,11 +186,13 @@
     },
     "src/pages/Home.tsx": {
       "imports": [
+        "src/components/AnimalIcons.tsx",
         "src/domain/types.ts"
       ],
       "packages": [
         "react",
-        "react-router-dom"
+        "react-router-dom",
+        "lucide-react"
       ],
       "importedBy": [
         "src/App.tsx"
@@ -177,8 +204,8 @@
         "src/domain/types.ts"
       ],
       "packages": [
-        "react",
-        "react-router-dom"
+        "react-router-dom",
+        "lucide-react"
       ],
       "importedBy": [
         "src/App.tsx"
@@ -188,7 +215,8 @@
       "imports": [],
       "packages": [
         "react",
-        "react-router-dom"
+        "react-router-dom",
+        "lucide-react"
       ],
       "importedBy": [
         "src/App.tsx"
@@ -196,6 +224,7 @@
     },
     "src/pages/Results.tsx": {
       "imports": [
+        "src/components/AnimalIcons.tsx",
         "src/components/Filters.tsx",
         "src/components/ListingCard.tsx",
         "src/data.ts",
@@ -205,7 +234,8 @@
       ],
       "packages": [
         "react",
-        "react-router-dom"
+        "react-router-dom",
+        "lucide-react"
       ],
       "importedBy": [
         "src/App.tsx"

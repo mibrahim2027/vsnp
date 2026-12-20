@@ -28,6 +28,9 @@
     "task": "node scripts/task.mjs"
   },
   "dependencies": {
+    "@fontsource/baloo-2": "^5.3.1",
+    "@fontsource/dm-sans": "^5.3.1",
+    "lucide-react": "^1.94.0",
     "maplibre-gl": "^6.23.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

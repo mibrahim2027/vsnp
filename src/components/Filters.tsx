@@ -1,4 +1,3 @@
-import type { CSSProperties } from 'react'
 import type { Kind } from '../domain/types'
 
 const KINDS: { value: Kind; label: string }[] = [
@@ -17,30 +16,27 @@ type Props = {
   openOnly: boolean
   city?: string
   cities: string[]
+  placesCount?: number
   onKindChange: (kind?: Kind) => void
   onOpenOnlyChange: (openOnly: boolean) => void
   onCityChange: (city?: string) => void
 }
 
-const chipStyle = (active: boolean): CSSProperties => ({
-  minHeight: 'var(--tap)',
-  minWidth: 'var(--tap)',
-  padding: '0 var(--space)',
-  borderRadius: 'var(--radius)',
-  border: '1px solid var(--line)',
-  background: active ? 'var(--blue)' : 'var(--surface)',
-  color: active ? 'var(--surface)' : 'var(--ink)',
-  fontFamily: 'var(--font-body)',
-  fontWeight: 600,
-  cursor: 'pointer',
-})
-
-/** Filter controls for kind, open-now toggle, and city selection. */
-export function Filters({ kind, openOnly, city, cities, onKindChange, onOpenOnlyChange, onCityChange }: Props) {
+/** Filter chips, open-now toggle switch, and city selector. */
+export function Filters({
+  kind,
+  openOnly,
+  city,
+  cities,
+  placesCount,
+  onKindChange,
+  onOpenOnlyChange,
+  onCityChange,
+}: Props) {
   return (
-    <section aria-label="Filters" style={{ display: 'grid', gap: 'var(--space)' }}>
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
-        <button type="button" aria-pressed={!kind} style={chipStyle(!kind)} onClick={() => onKindChange(undefined)}>
+    <section aria-label="Filters" className="filters-bar">
+      <div className="chip-row">
+        <button type="button" aria-pressed={!kind} className={`chip ${!kind ? 'chip--active' : ''}`} onClick={() => onKindChange(undefined)}>
           All
         </button>
         {KINDS.map((k) => {
@@ -50,7 +46,7 @@ export function Filters({ kind, openOnly, city, cities, onKindChange, onOpenOnly
               key={k.value}
               type="button"
               aria-pressed={active}
-              style={chipStyle(active)}
+              className={`chip ${active ? 'chip--active' : ''}`}
               onClick={() => onKindChange(active ? undefined : k.value)}
             >
               {k.label}
@@ -59,40 +55,36 @@ export function Filters({ kind, openOnly, city, cities, onKindChange, onOpenOnly
         })}
       </div>
 
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', alignItems: 'center' }}>
+      <div className="filter-controls">
+        {placesCount !== undefined && (
+          <span className="places-count">
+            {placesCount} {placesCount === 1 ? 'place' : 'places'}
+          </span>
+        )}
+
         <button
           type="button"
           aria-pressed={openOnly}
-          style={chipStyle(openOnly)}
+          className="toggle-btn"
           onClick={() => onOpenOnlyChange(!openOnly)}
         >
-          Open now only
+          <span>Open now only</span>
+          <span className="toggle-switch" aria-hidden="true" />
         </button>
 
-        <label style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}>
-          <span>City</span>
-          <select
-            aria-label="City"
-            value={city ?? ''}
-            onChange={(e) => onCityChange(e.target.value || undefined)}
-            style={{
-              minHeight: 'var(--tap)',
-              padding: '0 var(--space)',
-              borderRadius: 'var(--radius)',
-              border: '1px solid var(--line)',
-              background: 'var(--surface)',
-              color: 'var(--ink)',
-              fontFamily: 'var(--font-body)',
-            }}
-          >
-            <option value="">All cities</option>
-            {cities.map((c) => (
-              <option key={c} value={c}>
-                {c}
-              </option>
-            ))}
-          </select>
-        </label>
+        <select
+          aria-label="City"
+          value={city ?? ''}
+          onChange={(e) => onCityChange(e.target.value || undefined)}
+          className="select-field"
+        >
+          <option value="">All cities</option>
+          {cities.map((c) => (
+            <option key={c} value={c}>
+              {c}
+            </option>
+          ))}
+        </select>
       </div>
     </section>
   )

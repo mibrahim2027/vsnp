@@ -1,46 +1,37 @@
 import { Link } from 'react-router-dom'
+import { HeartHandshake, PlusCircle } from 'lucide-react'
 
 /** About VSNP: project aim, GFN partnership, and how volunteers can help. */
 export function About() {
   return (
-    <section style={{ display: 'grid', gap: 'var(--space)' }}>
-      <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontSize: '1.5rem' }}>
-        About VSNP
-      </h1>
+    <section className="content-stack">
+      <h1 className="page-title">About VSNP</h1>
 
-      <p style={{ margin: 0 }}>
-        Vet and Shelter Network of Pakistan (VSNP) helps anyone who finds an animal in need quickly reach a vet, shelter, rescuer, foster, or transporter nearby.
-      </p>
+      <div className="panel">
+        <p style={{ margin: 0 }}>
+          Vet and Shelter Network of Pakistan (VSNP) helps anyone who finds an animal in need quickly reach a vet, shelter, rescuer, foster, or transporter nearby.
+        </p>
 
-      <p style={{ margin: 0 }}>
-        Built by volunteers in collaboration with GFN, the directory keeps unknown hours and species clearly marked as unknown so helpful contacts are never hidden by mistake.
-      </p>
+        <p style={{ margin: 0 }}>
+          Built by volunteers in collaboration with GFN, the directory keeps unknown hours and species clearly marked as unknown so helpful contacts are never hidden by mistake.
+        </p>
+      </div>
 
-      <h2 style={{ margin: 0, fontFamily: 'var(--font-display)', fontSize: '1.125rem' }}>
-        How to help
-      </h2>
-      <p style={{ margin: 0 }}>
-        You can help keep information accurate by calling listed numbers to confirm hours, or by sharing a new clinic, shelter, or transporter with our team.
-      </p>
+      <div className="panel">
+        <h2 className="section-heading" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+          <HeartHandshake size={20} aria-hidden="true" />
+          <span>How to help</span>
+        </h2>
+        <p style={{ margin: 0 }}>
+          You can help keep information accurate by calling listed numbers to confirm hours, or by sharing a new clinic, shelter, or transporter with our team.
+        </p>
 
-      <div>
-        <Link
-          to="/report?type=new"
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            minHeight: 'var(--tap)',
-            padding: '0 var(--space)',
-            borderRadius: 'var(--radius)',
-            background: 'var(--blue)',
-            color: 'var(--surface)',
-            fontWeight: 600,
-            textDecoration: 'none',
-          }}
-        >
-          Suggest a place
-        </Link>
+        <div>
+          <Link to="/report?type=new" className="btn btn--primary">
+            <PlusCircle size={17} aria-hidden="true" />
+            <span>Suggest a place</span>
+          </Link>
+        </div>
       </div>
     </section>
   )

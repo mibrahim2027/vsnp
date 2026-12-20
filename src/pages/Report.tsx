@@ -1,5 +1,6 @@
-import { useState, type CSSProperties, type FormEvent } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { useState, type FormEvent } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
+import { ArrowLeft, Lock, Send } from 'lucide-react'
 
 export type SubmissionType = 'new' | 'correction' | 'report'
 
@@ -12,19 +13,6 @@ export type SubmissionInput = {
 }
 
 export type SubmitResult = { ok: true; blocked?: boolean } | { ok: false; error: string }
-
-const fieldStyle: CSSProperties = {
-  width: '100%',
-  boxSizing: 'border-box',
-  minHeight: 'var(--tap)',
-  padding: 'var(--space)',
-  borderRadius: 'var(--radius)',
-  border: '1px solid var(--line)',
-  background: 'var(--surface)',
-  color: 'var(--ink)',
-  fontFamily: 'var(--font-body)',
-  fontSize: '1rem',
-}
 
 function parseType(raw: string | null): SubmissionType {
   if (raw === 'new' || raw === 'correction' || raw === 'report') return raw
@@ -76,96 +64,91 @@ export function Report({ onSubmit }: { onSubmit: (input: SubmissionInput) => Pro
   }
 
   return (
-    <section style={{ display: 'grid', gap: 'var(--space)' }}>
-      <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontSize: '1.5rem' }}>
-        Report a problem or suggest a place
-      </h1>
-      <p style={{ margin: 0, color: 'var(--muted)' }}>
-        Only our team can see this. Reports and suggestions are private and are never shown publicly.
-      </p>
+    <section className="content-stack">
+      <div className="hero-banner scallop-edge">
+        <div className="hero-banner__top">
+          <Link to="/" className="hero-banner__back" aria-label="Back to home">
+            <ArrowLeft size={20} aria-hidden="true" />
+          </Link>
+          <span className="sample-pill">Sample data</span>
+        </div>
+        <h1 className="hero-banner__title">Report a problem</h1>
+        <p className="hero-banner__sub">
+          <Lock size={15} aria-hidden="true" />
+          <span>Only our team can see this.</span>
+        </p>
+      </div>
 
-      <form onSubmit={handleSubmit} style={{ display: 'grid', gap: 'var(--space)', position: 'relative' }}>
-        <label style={{ display: 'grid', gap: '0.25rem' }}>
-          <span style={{ fontWeight: 600 }}>Submission type</span>
-          <select
-            aria-label="Submission type"
-            value={type}
-            onChange={(e) => setType(parseType(e.target.value))}
-            style={fieldStyle}
-          >
-            <option value="report">Report a problem</option>
-            <option value="correction">Suggest a correction</option>
-            <option value="new">Suggest a new place</option>
-          </select>
-        </label>
+      <div className="panel">
+        <form onSubmit={handleSubmit} className="form-stack">
+          <label className="form-field">
+            <span className="form-field__label">Submission type</span>
+            <select
+              aria-label="Submission type"
+              value={type}
+              onChange={(e) => setType(parseType(e.target.value))}
+              className="select-field"
+            >
+              <option value="report">Report a problem</option>
+              <option value="correction">Suggest a correction</option>
+              <option value="new">Suggest a new place</option>
+            </select>
+          </label>
 
-        <label style={{ display: 'grid', gap: '0.25rem' }}>
-          <span style={{ fontWeight: 600 }}>Details</span>
-          <textarea
-            aria-label="Details"
-            rows={5}
-            maxLength={2000}
-            value={body}
-            onChange={(e) => setBody(e.target.value)}
-            style={fieldStyle}
-          />
-        </label>
+          <label className="form-field">
+            <span className="form-field__label">Details</span>
+            <textarea
+              aria-label="Details"
+              rows={5}
+              maxLength={2000}
+              placeholder="Tell us what you saw, and when."
+              value={body}
+              onChange={(e) => setBody(e.target.value)}
+              className="input-field"
+            />
+          </label>
 
-        <label style={{ display: 'grid', gap: '0.25rem' }}>
-          <span style={{ fontWeight: 600 }}>Contact (optional)</span>
+          <label className="form-field">
+            <span className="form-field__label">Contact (optional)</span>
+            <input
+              aria-label="Contact (optional)"
+              type="text"
+              placeholder="Your WhatsApp number (optional)"
+              value={contact}
+              onChange={(e) => setContact(e.target.value)}
+              className="input-field"
+            />
+          </label>
+
           <input
-            aria-label="Contact (optional)"
+            aria-label="Website"
+            name="website"
             type="text"
-            value={contact}
-            onChange={(e) => setContact(e.target.value)}
-            style={fieldStyle}
+            tabIndex={-1}
+            autoComplete="off"
+            value={website}
+            onChange={(e) => setWebsite(e.target.value)}
+            className="honeypot-field"
           />
-        </label>
 
-        <input
-          aria-label="Website"
-          name="website"
-          type="text"
-          tabIndex={-1}
-          autoComplete="off"
-          value={website}
-          onChange={(e) => setWebsite(e.target.value)}
-          style={{ position: 'absolute', left: '-9999px', width: '1px', height: '1px' }}
-        />
+          {error && (
+            <p role="alert" className="alert-box alert-box--error">
+              {error}
+            </p>
+          )}
 
-        {error && (
-          <p role="alert" style={{ margin: 0, color: 'var(--urgent)', fontWeight: 600 }}>
-            {error}
-          </p>
-        )}
+          {sent && (
+            <p role="status" className="alert-box alert-box--ok">
+              Sent privately to the team
+            </p>
+          )}
 
-        {sent && (
-          <p role="status" style={{ margin: 0, color: 'var(--ok)', fontWeight: 600 }}>
-            Sent privately to the team
-          </p>
-        )}
-
-        <button
-          type="submit"
-          disabled={submitting}
-          style={{
-            minHeight: 'var(--tap)',
-            minWidth: 'var(--tap)',
-            padding: '0 var(--space)',
-            borderRadius: 'var(--radius)',
-            border: 'none',
-            background: 'var(--blue)',
-            color: 'var(--surface)',
-            fontFamily: 'var(--font-body)',
-            fontWeight: 600,
-            fontSize: '1rem',
-            cursor: 'pointer',
-            justifySelf: 'start',
-          }}
-        >
-          {submitting ? 'Sending...' : 'Send privately'}
-        </button>
-      </form>
+          <button type="submit" disabled={submitting} className="btn btn--primary btn--full">
+            <Send size={16} aria-hidden="true" />
+            <span>{submitting ? 'Sending...' : 'Send privately'}</span>
+          </button>
+        </form>
+      </div>
     </section>
   )
 }

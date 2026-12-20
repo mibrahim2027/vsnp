@@ -1,5 +1,7 @@
-import { Suspense, lazy, useState } from 'react'
+import { Suspense, lazy, useEffect, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { ArrowLeft, ArrowRight, List, Map as MapIcon } from 'lucide-react'
+import { AnimalFace } from '../components/AnimalIcons'
 import { Filters } from '../components/Filters'
 import { ListingCard } from '../components/ListingCard'
 import { getCities } from '../data'
@@ -24,26 +26,17 @@ function parseCoordsParam(latRaw: string | null, lngRaw: string | null): Coords 
 
 function HitList({ hits }: { hits: Hit[] }) {
   return (
-    <div style={{ display: 'grid', gap: 'var(--space)' }}>
+    <div className="hit-list">
       {hits.map((h) => (
-        <div key={h.listing.id} style={{ display: 'grid', gap: '0.25rem' }}>
+        <div key={h.listing.id} className="hit-item">
           <ListingCard
             listing={h.listing}
             status={h.status}
             distanceKm={h.distanceKm ?? undefined}
           />
-          <Link
-            to={`/l/${h.listing.id}`}
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              minHeight: 'var(--tap)',
-              color: 'var(--blue)',
-              fontWeight: 600,
-              textDecoration: 'underline',
-            }}
-          >
-            View details for {h.listing.name}
+          <Link to={`/l/${h.listing.id}`} className="details-link">
+            <span>View details for {h.listing.name}</span>
+            <ArrowRight size={15} aria-hidden="true" />
           </Link>
         </div>
       ))}
@@ -55,34 +48,26 @@ function HitList({ hits }: { hits: Hit[] }) {
 export function Results({ listings, loading, error, onRetry }: Props) {
   const [params, setParams] = useSearchParams()
   const navigate = useNavigate()
-  const [showMap, setShowMap] = useState(false)
+  const viewParam = params.get('view') === 'map'
+  const [showMap, setShowMap] = useState(viewParam)
 
-  if (loading) return <p>Loading listings...</p>
+  useEffect(() => {
+    if (viewParam) setShowMap(true)
+  }, [viewParam])
+
+  if (loading) return <p className="page-subtitle">Loading listings...</p>
 
   if (error) {
     return (
-      <section style={{ display: 'grid', gap: 'var(--space)' }}>
-        <p role="alert" style={{ color: 'var(--urgent)', fontWeight: 600 }}>
+      <section className="panel">
+        <p role="alert" className="alert-box alert-box--error">
           Could not load listings
         </p>
-        <button
-          type="button"
-          onClick={onRetry}
-          style={{
-            minHeight: 'var(--tap)',
-            minWidth: 'var(--tap)',
-            padding: '0 var(--space)',
-            borderRadius: 'var(--radius)',
-            border: 'none',
-            background: 'var(--blue)',
-            color: 'var(--surface)',
-            fontWeight: 600,
-            cursor: 'pointer',
-            justifySelf: 'start',
-          }}
-        >
-          Retry
-        </button>
+        <div>
+          <button type="button" onClick={onRetry} className="btn btn--primary">
+            Retry
+          </button>
+        </div>
       </section>
     )
   }
@@ -110,68 +95,72 @@ export function Results({ listings, loading, error, onRetry }: Props) {
   })
 
   return (
-    <section style={{ display: 'grid', gap: 'var(--space)' }}>
-      <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontSize: '1.375rem' }}>
-        {city ? `Help in ${city}` : 'Help near you'}
-      </h1>
+    <section className="results-stack">
+      <div className="results-topbar">
+        <Link to="/" className="details-link" aria-label="Back to home">
+          <ArrowLeft size={20} aria-hidden="true" />
+        </Link>
+        <span className="sample-pill sample-pill--light">Sample data</span>
+      </div>
+
+      <div className="results-header-row">
+        <div>
+          <h1 className="page-title">{city ? `Help in ${city}` : 'Help near you'}</h1>
+          {species && <p className="page-subtitle">Showing help for {species}</p>}
+        </div>
+        <button
+          type="button"
+          aria-pressed={showMap}
+          onClick={() => setShowMap((v) => !v)}
+          className={`btn ${showMap ? 'btn--primary' : 'btn--secondary'}`}
+        >
+          {showMap ? <List size={17} aria-hidden="true" /> : <MapIcon size={17} aria-hidden="true" />}
+          <span>{showMap ? 'Show list' : 'Show map'}</span>
+        </button>
+      </div>
 
       <Filters
         kind={kind}
         openOnly={openOnly}
         city={city}
         cities={getCities(listings)}
+        placesCount={hits.length}
         onKindChange={(k) => updateParam('kind', k)}
         onOpenOnlyChange={(on) => updateParam('open', on ? '1' : undefined)}
         onCityChange={(c) => updateParam('city', c)}
       />
 
-      <div>
-        <button
-          type="button"
-          aria-pressed={showMap}
-          onClick={() => setShowMap((v) => !v)}
-          style={{
-            minHeight: 'var(--tap)',
-            minWidth: 'var(--tap)',
-            padding: '0 var(--space)',
-            borderRadius: 'var(--radius)',
-            border: '1px solid var(--line)',
-            background: showMap ? 'var(--blue)' : 'var(--surface)',
-            color: showMap ? 'var(--surface)' : 'var(--ink)',
-            fontWeight: 600,
-            cursor: 'pointer',
-          }}
-        >
-          {showMap ? 'Show list' : 'Show map'}
-        </button>
+      <div className={`results-split ${showMap ? 'results-split--with-map' : ''}`}>
+        <div>
+          {hits.length > 0 ? (
+            <HitList hits={hits} />
+          ) : (
+            <section aria-label="Nothing nearby" className="results-stack">
+              <div className="nothing-hero">
+                <AnimalFace species={species ?? 'dog'} size={64} />
+                <h2 className="section-heading">Nothing nearby</h2>
+                <p className="page-subtitle">
+                  These are the closest options we know of elsewhere, plus transporters.
+                </p>
+              </div>
+              {fallback.length > 0 && <HitList hits={fallback} />}
+              <div className="suggest-card">
+                <h3 className="card__title">Know someone who helps?</h3>
+                <p className="card__meta">Add them so the next person finds help faster.</p>
+                <Link to="/report?type=new" className="btn btn--primary btn--full">
+                  Suggest a place
+                </Link>
+              </div>
+            </section>
+          )}
+        </div>
+
+        {showMap && (
+          <Suspense fallback={<p className="page-subtitle">Loading map...</p>}>
+            <MapView hits={hits.length > 0 ? hits : fallback} onSelect={(id) => navigate(`/l/${id}`)} />
+          </Suspense>
+        )}
       </div>
-
-      {showMap && (
-        <Suspense fallback={<p>Loading map...</p>}>
-          <MapView hits={hits.length > 0 ? hits : fallback} onSelect={(id) => navigate(`/l/${id}`)} />
-        </Suspense>
-      )}
-
-      {hits.length > 0 ? (
-        <HitList hits={hits} />
-      ) : (
-        <section aria-label="Nothing nearby" style={{ display: 'grid', gap: 'var(--space)' }}>
-          <h2 style={{ margin: 0, fontFamily: 'var(--font-display)', fontSize: '1.125rem' }}>
-            Nothing nearby
-          </h2>
-          <p style={{ margin: 0, color: 'var(--muted)' }}>
-            No matching listings in this area. Here are the nearest options elsewhere and transporters.
-          </p>
-          {fallback.length > 0 && <HitList hits={fallback} />}
-          <p style={{ margin: 0, color: 'var(--muted)' }}>
-            Know a local vet or rescuer?{' '}
-            <Link to="/report?type=new" style={{ color: 'var(--blue)', fontWeight: 600 }}>
-              Suggest a place
-            </Link>
-            .
-          </p>
-        </section>
-      )}
     </section>
   )
 }
