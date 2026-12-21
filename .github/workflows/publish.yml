@@ -4,6 +4,20 @@ on:
   schedule:
     - cron: '0 2 * * *'
   workflow_dispatch:
+    inputs:
+      mode:
+        description: 'Deploy mode: production (Supabase live) or preview-fixtures (fake demo data)'
+        type: choice
+        required: true
+        default: production
+        options:
+          - production
+          - preview-fixtures
+      project_name:
+        description: 'Cloudflare Pages project name'
+        type: string
+        required: false
+        default: vsnp
 
 permissions:
   contents: read
@@ -11,6 +25,9 @@ permissions:
 jobs:
   publish:
     runs-on: ubuntu-latest
+    env:
+      DEPLOY_MODE: ${{ inputs.mode || 'production' }}
+      PROJECT_NAME: ${{ inputs.project_name || 'vsnp' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -21,36 +38,77 @@ jobs:
 
       - run: npm ci
 
-      - name: Export published listings from Supabase
+      - name: Verify repo guardrails before exporting live data
+        run: npm run verify:fast
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Run unit and integration tests
+        run: npm test
+
+      - name: Prepare public/listings.json (preview fixtures)
+        if: env.DEPLOY_MODE == 'preview-fixtures'
+        run: npm run dev:fixtures
+
+      - name: Export published listings from Supabase (production)
+        if: env.DEPLOY_MODE != 'preview-fixtures'
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: |
           set -euo pipefail
           tmp_json="$(mktemp)"
+          trap 'rm -f "${tmp_json}"' EXIT
           curl -fsSL \
             -H "apikey: ${SUPABASE_SERVICE_ROLE_KEY}" \
             -H "Authorization: Bearer ${SUPABASE_SERVICE_ROLE_KEY}" \
             "${SUPABASE_URL}/rest/v1/listings?published=eq.true&select=*" \
             -o "${tmp_json}"
-          node scripts/publish.ts "${tmp_json}"
-          rm -f "${tmp_json}"
+          npx tsx scripts/publish.ts "${tmp_json}"
 
-      - name: Verify safety, schema, and boundaries
-        run: npm run verify:fast
-
-      - name: Run unit and integration tests
-        run: npm test
+      - name: Post-export safety checks (schema, privacy-canary, content-safety)
+        run: |
+          set -euo pipefail
+          node evals/run.mjs --only schema
+          node evals/run.mjs --only privacy-canary
+          node evals/run.mjs --only content-safety
 
       - name: Build static site
         env:
+          VITE_DATA_MODE: ${{ env.DEPLOY_MODE == 'preview-fixtures' && 'preview' || 'live' }}
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
         run: npm run build
 
-      - name: Deploy to Cloudflare Pages
+      - name: Post-build safety checks on dist/
+        run: |
+          set -euo pipefail
+          node evals/run.mjs --only privacy-canary
+          node evals/run.mjs --only content-safety
+
+      - name: Deploy preview branch to Cloudflare Pages
+        if: env.DEPLOY_MODE == 'preview-fixtures'
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy dist --project-name=vsnp
+          command: pages deploy dist --project-name=${{ env.PROJECT_NAME }} --branch=preview
+
+      - name: Deploy production branch to Cloudflare Pages
+        if: env.DEPLOY_MODE != 'preview-fixtures'
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist --project-name=${{ env.PROJECT_NAME }} --branch=main
+
+      - name: Verify live site routes and privacy
+        run: |
+          set -euo pipefail
+          if [ "${DEPLOY_MODE}" = "preview-fixtures" ]; then
+            TARGET_URL="https://preview.${PROJECT_NAME}.pages.dev"
+          else
+            TARGET_URL="https://${PROJECT_NAME}.pages.dev"
+          fi
+          node scripts/verify-live.mjs "${TARGET_URL}"

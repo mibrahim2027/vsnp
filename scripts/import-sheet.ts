@@ -103,7 +103,7 @@ export function importRows(rows: Row[]) {
   return { listings, report }
 }
 
-function parseCsv(text: string): Row[] {
+export function parseCsv(text: string): Row[] {
   const table: string[][] = [[]]
   let cur = ''
   let quoted = false

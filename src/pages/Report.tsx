@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { ArrowLeft, Lock, Send } from 'lucide-react'
+import { AlertCircle, ArrowLeft, CheckCircle2, Lock, Send } from 'lucide-react'
+import { Button } from '../components/ui/Button'
 
 export type SubmissionType = 'new' | 'correction' | 'report'
 
@@ -64,30 +65,34 @@ export function Report({ onSubmit }: { onSubmit: (input: SubmissionInput) => Pro
   }
 
   return (
-    <section className="content-stack">
-      <div className="hero-banner scallop-edge">
-        <div className="hero-banner__top">
-          <Link to="/" className="hero-banner__back" aria-label="Back to home">
-            <ArrowLeft size={20} aria-hidden="true" />
-          </Link>
-          <span className="sample-pill">Sample data</span>
-        </div>
-        <h1 className="hero-banner__title">Report a problem</h1>
-        <p className="hero-banner__sub">
-          <Lock size={15} aria-hidden="true" />
+    <section className="mx-auto grid max-w-2xl gap-5">
+      <div className="grid gap-1.5">
+        <Link
+          to="/"
+          className="inline-flex min-h-[36px] items-center gap-1.5 text-sm font-semibold text-blue no-underline hover:underline justify-self-start"
+          aria-label="Back to home"
+        >
+          <ArrowLeft size={16} aria-hidden="true" />
+          <span>Back</span>
+        </Link>
+        <h1 className="m-0 font-display text-[clamp(1.6rem,3.5vw,2.1rem)] font-bold leading-tight text-ink">
+          Report a problem
+        </h1>
+        <p className="m-0 inline-flex items-center gap-1.5 text-sm font-medium text-ink-secondary">
+          <Lock size={15} className="text-blue shrink-0" aria-hidden="true" />
           <span>Only our team can see this.</span>
         </p>
       </div>
 
-      <div className="panel">
-        <form onSubmit={handleSubmit} className="form-stack">
-          <label className="form-field">
-            <span className="form-field__label">Submission type</span>
+      <div className="rounded-2xl border border-border bg-surface p-5 shadow-card md:p-6">
+        <form onSubmit={handleSubmit} className="relative grid gap-4">
+          <label className="grid gap-1.5">
+            <span className="text-sm font-semibold text-ink">Submission type</span>
             <select
               aria-label="Submission type"
               value={type}
               onChange={(e) => setType(parseType(e.target.value))}
-              className="select-field"
+              className="min-h-[44px] w-full rounded-[10px] border border-border bg-bg px-3.5 py-2 text-[0.9375rem] font-medium text-ink hover:border-border-strong"
             >
               <option value="report">Report a problem</option>
               <option value="correction">Suggest a correction</option>
@@ -95,8 +100,8 @@ export function Report({ onSubmit }: { onSubmit: (input: SubmissionInput) => Pro
             </select>
           </label>
 
-          <label className="form-field">
-            <span className="form-field__label">Details</span>
+          <label className="grid gap-1.5">
+            <span className="text-sm font-semibold text-ink">Details</span>
             <textarea
               aria-label="Details"
               rows={5}
@@ -104,19 +109,19 @@ export function Report({ onSubmit }: { onSubmit: (input: SubmissionInput) => Pro
               placeholder="Tell us what you saw, and when."
               value={body}
               onChange={(e) => setBody(e.target.value)}
-              className="input-field"
+              className="w-full rounded-[10px] border border-border bg-bg px-3.5 py-2.5 text-[0.9375rem] text-ink placeholder:text-muted hover:border-border-strong resize-y"
             />
           </label>
 
-          <label className="form-field">
-            <span className="form-field__label">Contact (optional)</span>
+          <label className="grid gap-1.5">
+            <span className="text-sm font-semibold text-ink">Contact (optional)</span>
             <input
               aria-label="Contact (optional)"
               type="text"
               placeholder="Your WhatsApp number (optional)"
               value={contact}
               onChange={(e) => setContact(e.target.value)}
-              className="input-field"
+              className="min-h-[44px] w-full rounded-[10px] border border-border bg-bg px-3.5 py-2 text-[0.9375rem] text-ink placeholder:text-muted hover:border-border-strong"
             />
           </label>
 
@@ -128,25 +133,33 @@ export function Report({ onSubmit }: { onSubmit: (input: SubmissionInput) => Pro
             autoComplete="off"
             value={website}
             onChange={(e) => setWebsite(e.target.value)}
-            className="honeypot-field"
+            className="absolute -left-[9999px] h-px w-px"
           />
 
           {error && (
-            <p role="alert" className="alert-box alert-box--error">
-              {error}
+            <p
+              role="alert"
+              className="m-0 inline-flex items-center gap-2 rounded-[10px] border border-urgent-border bg-urgent-soft px-3.5 py-2.5 text-sm font-semibold text-urgent"
+            >
+              <AlertCircle size={16} className="shrink-0" aria-hidden="true" />
+              <span>{error}</span>
             </p>
           )}
 
           {sent && (
-            <p role="status" className="alert-box alert-box--ok">
-              Sent privately to the team
+            <p
+              role="status"
+              className="m-0 inline-flex items-center gap-2 rounded-[10px] border border-ok-border bg-ok-soft px-3.5 py-2.5 text-sm font-semibold text-ok"
+            >
+              <CheckCircle2 size={16} className="shrink-0" aria-hidden="true" />
+              <span>Sent privately to the team</span>
             </p>
           )}
 
-          <button type="submit" disabled={submitting} className="btn btn--primary btn--full">
+          <Button type="submit" disabled={submitting} size="lg" fullWidth>
             <Send size={16} aria-hidden="true" />
             <span>{submitting ? 'Sending...' : 'Send privately'}</span>
-          </button>
+          </Button>
         </form>
       </div>
     </section>

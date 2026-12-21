@@ -48,6 +48,68 @@ describe('toPublic rules', () => {
     expect(l.address).toBeNull()
     expect(l.coords).toEqual({ lat: 24.81, lng: 67.01 })
   })
+  it('normalizes Supabase PostgREST snake_case rows and drops private_comment', () => {
+    const [l] = toPublic([
+      {
+        id: 'sb-1',
+        name: 'Supabase Vet Clinic',
+        kinds: ['vet'],
+        city: 'Islamabad',
+        area: 'F-10',
+        address: 'Plot 7',
+        lat: 33.6941,
+        lng: 73.0112,
+        precision: 'exact',
+        phones: ['+923000000001'],
+        website: null,
+        hours: null,
+        hours_raw: '24/7',
+        species: ['cat'],
+        tags: ['low-cost'],
+        public_note: 'Call ahead for surgery.',
+        verified_at: '2026-12-02T10:15:00+00:00',
+        consent: false,
+        published: true,
+        private_comment: 'CANARY_PRIVATE_DB_COMMENT',
+      },
+    ])
+    expect(l.coords).toEqual({ lat: 33.6941, lng: 73.0112 })
+    expect(l.hoursRaw).toBe('24/7')
+    expect(l.publicNote).toBe('Call ahead for surgery.')
+    expect(l.verifiedAt).toBe('2026-12-02')
+    expect(JSON.stringify(l)).not.toContain('CANARY_')
+    expect(Object.keys(l)).toEqual(expect.arrayContaining(cases.publicKeys))
+  })
+  it('rounds Supabase snake_case home-based coordinates and removes address', () => {
+    const [l] = toPublic([
+      {
+        id: 'sb-2',
+        name: 'Home Foster Helper',
+        kinds: ['foster'],
+        city: 'Lahore',
+        area: 'Model Town',
+        address: 'House 12',
+        lat: 31.48391,
+        lng: 74.31682,
+        precision: 'exact',
+        phones: ['+923000000002'],
+        website: null,
+        hours: null,
+        hours_raw: null,
+        species: [],
+        tags: [],
+        public_note: null,
+        verified_at: null,
+        consent: true,
+        published: true,
+        private_comment: 'CANARY_DO_NOT_LEAK',
+      },
+    ])
+    expect(l.precision).toBe('area')
+    expect(l.address).toBeNull()
+    expect(l.coords).toEqual({ lat: 31.48, lng: 74.32 })
+    expect(JSON.stringify(l)).not.toContain('CANARY_')
+  })
 })
 
 describe('publish CLI', () => {
