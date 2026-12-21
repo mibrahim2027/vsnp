@@ -87,6 +87,14 @@ jobs:
           node evals/run.mjs --only privacy-canary
           node evals/run.mjs --only content-safety
 
+      - name: Ensure Cloudflare Pages project exists
+        uses: cloudflare/wrangler-action@v3
+        continue-on-error: true
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages project create ${{ env.PROJECT_NAME }} --production-branch=main
+
       - name: Deploy preview branch to Cloudflare Pages
         if: env.DEPLOY_MODE == 'preview-fixtures'
         uses: cloudflare/wrangler-action@v3
