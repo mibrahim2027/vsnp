@@ -96,6 +96,7 @@ jobs:
           command: pages project create ${{ env.PROJECT_NAME }} --production-branch=main
 
       - name: Deploy preview branch to Cloudflare Pages
+        id: deploy_preview
         if: env.DEPLOY_MODE == 'preview-fixtures'
         uses: cloudflare/wrangler-action@v3
         with:
@@ -104,6 +105,7 @@ jobs:
           command: pages deploy dist --project-name=${{ env.PROJECT_NAME }} --branch=preview
 
       - name: Deploy production branch to Cloudflare Pages
+        id: deploy_prod
         if: env.DEPLOY_MODE != 'preview-fixtures'
         uses: cloudflare/wrangler-action@v3
         with:
@@ -112,11 +114,14 @@ jobs:
           command: pages deploy dist --project-name=${{ env.PROJECT_NAME }} --branch=main
 
       - name: Verify live site routes and privacy
+        env:
+          PREVIEW_URL: ${{ steps.deploy_preview.outputs.deployment-url }}
+          PROD_URL: ${{ steps.deploy_prod.outputs.deployment-url }}
         run: |
           set -euo pipefail
           if [ "${DEPLOY_MODE}" = "preview-fixtures" ]; then
-            TARGET_URL="https://preview.${PROJECT_NAME}.pages.dev"
+            TARGET_URL="${PREVIEW_URL:-https://preview.vsnp-7eb.pages.dev}"
           else
-            TARGET_URL="https://${PROJECT_NAME}.pages.dev"
+            TARGET_URL="${PROD_URL:-https://vsnp-7eb.pages.dev}"
           fi
           node scripts/verify-live.mjs "${TARGET_URL}"
