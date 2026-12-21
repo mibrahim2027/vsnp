@@ -105,14 +105,18 @@ async function runCli(): Promise<void> {
 
   for (let i = 0; i < payload.length; i += batchSize) {
     const batch = payload.slice(i, i + batchSize)
+    const headers: Record<string, string> = {
+      apikey: serviceKey,
+      'Content-Type': 'application/json',
+      Prefer: 'return=minimal',
+    }
+    if (!serviceKey.startsWith('sb_')) {
+      headers.Authorization = `Bearer ${serviceKey}`
+    }
+
     const res = await fetch(`${supabaseUrl}/rest/v1/listings`, {
       method: 'POST',
-      headers: {
-        apikey: serviceKey,
-        Authorization: `Bearer ${serviceKey}`,
-        'Content-Type': 'application/json',
-        Prefer: 'return=minimal',
-      },
+      headers,
       body: JSON.stringify(batch),
     })
 

@@ -60,11 +60,18 @@ jobs:
           set -euo pipefail
           tmp_json="$(mktemp)"
           trap 'rm -f "${tmp_json}"' EXIT
-          curl -fsSL \
-            -H "apikey: ${SUPABASE_SERVICE_ROLE_KEY}" \
-            -H "Authorization: Bearer ${SUPABASE_SERVICE_ROLE_KEY}" \
-            "${SUPABASE_URL}/rest/v1/listings?published=eq.true&select=*" \
-            -o "${tmp_json}"
+          if [[ "${SUPABASE_SERVICE_ROLE_KEY}" == sb_* ]]; then
+            curl -fsSL \
+              -H "apikey: ${SUPABASE_SERVICE_ROLE_KEY}" \
+              "${SUPABASE_URL}/rest/v1/listings?published=eq.true&select=*" \
+              -o "${tmp_json}"
+          else
+            curl -fsSL \
+              -H "apikey: ${SUPABASE_SERVICE_ROLE_KEY}" \
+              -H "Authorization: Bearer ${SUPABASE_SERVICE_ROLE_KEY}" \
+              "${SUPABASE_URL}/rest/v1/listings?published=eq.true&select=*" \
+              -o "${tmp_json}"
+          fi
           npx tsx scripts/publish.ts "${tmp_json}"
 
       - name: Post-export safety checks (schema, privacy-canary, content-safety)

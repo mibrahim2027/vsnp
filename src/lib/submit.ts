@@ -40,14 +40,18 @@ export async function submitReport(
   }
 
   try {
+    const headers: Record<string, string> = {
+      apikey: env.anonKey,
+      'Content-Type': 'application/json',
+      Prefer: 'return=minimal',
+    }
+    if (!env.anonKey.startsWith('sb_')) {
+      headers.Authorization = `Bearer ${env.anonKey}`
+    }
+
     const res = await fetcher(`${env.url.replace(/\/+$/, '')}/rest/v1/submissions`, {
       method: 'POST',
-      headers: {
-        apikey: env.anonKey,
-        Authorization: `Bearer ${env.anonKey}`,
-        'Content-Type': 'application/json',
-        Prefer: 'return=minimal',
-      },
+      headers,
       body: JSON.stringify({
         type: input.type,
         listing_id: input.listingId ?? null,
